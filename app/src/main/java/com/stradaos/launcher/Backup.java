@@ -32,12 +32,13 @@ import java.util.Set;
  * configuración a otra pantalla.
  */
 public class Backup {
-    static final String PREFIX = "StradaOS-backup", EXT = ".json", AUTO = "StradaOS-backup-auto.json";
+    static final String PREFIX = "HondaOS-backup", LEGACY_PREFIX = "StradaOS-backup", EXT = ".json", AUTO = "HondaOS-backup-auto.json";
     static final int FORMAT = 1;
 
     /** Datos que no se copian ni se restauran: son de este equipo o de este momento (descargas, cachés, pruebas). */
     static final String[] SKIP = {"map_dl_", "map_file", "map_provider", "upd_last", "sim_screen", "city_key", "city_name",
-        "opens", "donate_url", "backup_", "first_use", "enjoy_", "theme_last_dark", "ai_key", "lic_seed", "lic_test", "obd_speed_demo"};
+        "opens", "donate_url", "backup_", "first_use", "enjoy_", "theme_last_dark", "ai_key", "lic_seed", "lic_test", "obd_speed_demo",
+        "car_name", "car_photo_removed"};
 
     static boolean skip(String k) {
         for (String p : SKIP) if (k.startsWith(p)) return true;
@@ -55,14 +56,11 @@ public class Backup {
 
     // ───────────────────────── crear ─────────────────────────
 
-    private static String photoCache;
-    private static long photoStamp = -1;
-
     /** El texto de la copia (JSON). */
     static String build(Context c) throws Exception {
         SharedPreferences p = c.getSharedPreferences("launcher", 0);
         JSONObject root = new JSONObject();
-        root.put("app", "StradaOS");
+        root.put("app", "HondaOS");
         root.put("format", FORMAT);
         root.put("version", Updates.currentVersion(c));
         root.put("created", System.currentTimeMillis());
@@ -90,17 +88,6 @@ public class Backup {
             pr.put(k, o);
         }
         root.put("prefs", pr);
-        // la foto del vehículo (un PNG pequeño) va dentro del mismo archivo
-        File photo = new File(c.getFilesDir(), CarPhoto.FILE);
-        if (photo.isFile() && photo.length() > 0 && photo.length() < 6L * 1024 * 1024) {
-            synchronized (Backup.class) {
-                if (photoCache == null || photoStamp != photo.lastModified()) {
-                    photoCache = Base64.encodeToString(readAll(new FileInputStream(photo)), Base64.NO_WRAP);
-                    photoStamp = photo.lastModified();
-                }
-                root.put("photo", photoCache);
-            }
-        }
         // íconos propios de las apps (PNG pequeños); siempre va, aunque esté vacío: al restaurar se reemplazan
         JSONObject ic = new JSONObject();
         for (Map.Entry<String, byte[]> e : AppIcons.all(c).entrySet()) ic.put(e.getKey(), Base64.encodeToString(e.getValue(), Base64.NO_WRAP));
@@ -207,7 +194,7 @@ public class Backup {
     static File save(Context c, File root, String name, String json) throws Exception {
         Exception first = null;
         try {
-            return writeFile(new File(root, "StradaOS"), name, json);
+            return writeFile(new File(root, "HondaOS"), name, json);
         } catch (Exception e) { first = e; }
         String rp = canon(root);
         for (File d : appDirs(c)) {
@@ -269,8 +256,10 @@ public class Backup {
         roots.addAll(removable(c));
         for (File r : roots) {
             dirs.add(r);
+            dirs.add(new File(r, "HondaOS"));
             dirs.add(new File(r, "StradaOS"));
             dirs.add(new File(r, "Download"));
+            dirs.add(new File(r, "Download/HondaOS"));
             dirs.add(new File(r, "Download/StradaOS"));
         }
         for (File d : appDirs(c)) if (d != null) dirs.add(d);
@@ -287,7 +276,7 @@ public class Backup {
             if (fs == null) continue;
             for (File f : fs) {
                 String n = f.getName();
-                if (!f.isFile() || !n.startsWith(PREFIX) || !n.endsWith(EXT) || !seen.add(canon(f))) continue;
+                if (!f.isFile() || !(n.startsWith(PREFIX) || n.startsWith(LEGACY_PREFIX)) || !n.endsWith(EXT) || !seen.add(canon(f))) continue;
                 try {
                     Info i = peek(new String(readAll(new FileInputStream(f)), "UTF-8"));
                     if (i == null) continue;
@@ -316,7 +305,7 @@ public class Backup {
             if (f.isDirectory()) {
                 if (n.equals("Android") || n.equals("obb") || n.equals("asec") || n.equals("secure") || n.equals("runtime") || n.equals("DCIM")) continue;
                 walk(f, depth + 1, dirs, seen, budget);
-            } else if (n.startsWith(PREFIX) && n.endsWith(EXT)) has = true;
+            } else if ((n.startsWith(PREFIX) || n.startsWith(LEGACY_PREFIX)) && n.endsWith(EXT)) has = true;
         }
         if (has) dirs.add(d);
     }
@@ -326,7 +315,8 @@ public class Backup {
         try {
             JSONObject root = new JSONObject(json);
             JSONObject pr = root.optJSONObject("prefs");
-            if (!"StradaOS".equals(root.optString("app")) || pr == null) return null;
+            String app = root.optString("app");
+            if ((!"HondaOS".equals(app) && !"StradaOS".equals(app)) || pr == null) return null;
             Info i = new Info();
             i.created = root.optLong("created", 0);
             i.version = root.optString("version", "");
@@ -349,7 +339,8 @@ public class Backup {
             root = new JSONObject(json);
             pr = root.optJSONObject("prefs");
         } catch (Throwable e) { return "Este archivo no es una copia de seguridad de StradaOS"; }
-        if (!"StradaOS".equals(root.optString("app")) || pr == null) return "Este archivo no es una copia de seguridad de StradaOS";
+        String app = root.optString("app");
+        if ((!"HondaOS".equals(app) && !"StradaOS".equals(app)) || pr == null) return "Este archivo no es una copia de seguridad de StradaOS";
         if (root.optInt("format", 1) > FORMAT) return "Esta copia se hizo con una versión más nueva de StradaOS. Actualiza StradaOS y vuelve a intentarlo";
         try {
             SharedPreferences p = c.getSharedPreferences("launcher", 0);
@@ -376,8 +367,6 @@ public class Backup {
                 }
             }
             e.putBoolean("setup_done", true);   // quien restaura ya configuró: no se repite el asistente
-            String photo = root.optString("photo", "");
-            byte[] data = photo.length() > 0 ? Base64.decode(photo, Base64.DEFAULT) : null;   // antes de guardar: si está dañada, no se cambia nada
             // íconos propios: las copias anteriores no los traen y entonces se quedan los de ahora
             JSONObject ic = root.optJSONObject("icons");
             Map<String, byte[]> icons = null;
@@ -387,10 +376,6 @@ public class Backup {
                 while (ik.hasNext()) { String n = ik.next(); icons.put(n, Base64.decode(ic.getString(n), Base64.DEFAULT)); }
             }
             if (!e.commit()) return "No se pudo guardar la configuración";
-            if (data != null && data.length > 0) {
-                FileOutputStream os = new FileOutputStream(new File(c.getFilesDir(), CarPhoto.FILE));
-                try { os.write(data); } finally { os.close(); }
-            }
             if (icons != null) AppIcons.replaceAll(c, icons);
             return null;
         } catch (Throwable ex) {

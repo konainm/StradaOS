@@ -113,7 +113,15 @@ public class LiveMapView extends View {
     /** Abre (o cierra) el mapa sin conexión según el ajuste «map_file». */
     static void loadFile(Context c) {
         if (Canal.PLAY) Store.init(c);
-        String p = c.getSharedPreferences("launcher", 0).getString("map_file", "");
+        android.content.SharedPreferences sp = c.getSharedPreferences("launcher", 0);
+        String p = sp.getString("map_file", "");
+        if (p.length() == 0 && !sp.getBoolean("map_asset_init", false)) {
+            String bundled = OfflineMap.bundledAsset(c);
+            if (bundled != null) {
+                p = bundled;
+                sp.edit().putString("map_file", p).putBoolean("map_asset_init", true).apply();
+            }
+        }
         if (p.length() == 0) {
             if (fileMap != null) { fileMap.close(); mem.evictAll(); labelMem.evictAll(); }
             fileMap = null; fileErr = null; fileTries = 0;
@@ -130,7 +138,8 @@ public class LiveMapView extends View {
         // reintento de fileRetry vaciaba la memoria y el mapa de internet se apagaba y volvía a entrar: cada 10 s durante unos
         // 5 minutos (S23 Ultra de Andrés, 16 dic.)
         try {
-            OfflineMap m = Canal.PLAY && Store.isContent(p) ? OfflineMap.open(android.net.Uri.parse(p)) : OfflineMap.open(new File(p));
+            OfflineMap m = OfflineMap.isAsset(p) ? OfflineMap.openAsset(c, p)
+                    : Canal.PLAY && Store.isContent(p) ? OfflineMap.open(android.net.Uri.parse(p)) : OfflineMap.open(new File(p));
             dropFileTiles();
             fileMap = m;
             fileErr = null;

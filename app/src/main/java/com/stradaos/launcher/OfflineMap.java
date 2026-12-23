@@ -34,9 +34,11 @@ import java.util.PriorityQueue;
  */
 public class OfflineMap {
     // ── archivo ──
+    static final String ASSET_PREFIX = "asset://";
     private final java.io.Closeable raf;
     private final FileChannel ch;
-    /** El archivo por su ruta; null si se abrió con el selector de Android (versión Play, Android 11+). */
+    private final long baseOffset;
+    /** El archivo por su ruta; null si se abrió con el selector de Android (versión Play, Android 11+) o desde assets. */
     final File file;
     /** Lo que quedó en el ajuste «map_file» (ruta o content://…) y el nombre que se muestra. */
     final String id, name;
@@ -64,16 +66,17 @@ public class OfflineMap {
     volatile long renderMs;
 
     private OfflineMap(File f) throws IOException {
-        this(f, f.getAbsolutePath(), f.getName(), new RandomAccessFile(f, "r"));
+        this(f, f.getAbsolutePath(), f.getName(), new RandomAccessFile(f, "r"), 0L, -1L);
     }
 
-    private OfflineMap(File f, String id, String name, java.io.Closeable src) throws IOException {
+    private OfflineMap(File f, String id, String name, java.io.Closeable src, long offset, long len) throws IOException {
         file = f;
         this.id = id;
         this.name = name;
         raf = src;
+        baseOffset = offset;
         ch = src instanceof RandomAccessFile ? ((RandomAccessFile) src).getChannel() : ((java.io.FileInputStream) src).getChannel();
-        fileSize = ch.size();
+        fileSize = len >= 0 ? len : ch.size();
         try {
             byte[] head = read(0, 24);
             String magic = new String(head, 0, 20, "UTF-8");
@@ -138,7 +141,45 @@ public class OfflineMap {
         try { in = Store.open(u); }
         catch (SecurityException e) { throw new IOException("sin permiso para leer el archivo"); }
         catch (java.io.FileNotFoundException e) { throw new IOException("no se encuentra el archivo"); }
-        return new OfflineMap(null, u.toString(), Store.name(u), in);
+        return new OfflineMap(null, u.toString(), Store.name(u), in, 0L, -1L);
+    }
+
+    static boolean isAsset(String id) {
+        return id != null && id.startsWith(ASSET_PREFIX);
+    }
+
+    static String assetName(String id) {
+        if (!isAsset(id)) return id;
+        String rel = id.substring(ASSET_PREFIX.length());
+        int slash = rel.lastIndexOf('/');
+        return slash >= 0 ? rel.substring(slash + 1) : rel;
+    }
+
+    /** Primer mapa .map integrado en assets/maps/ del APK (o null si el APK no trae mapa integrado). */
+    static String bundledAsset(android.content.Context c) {
+        try {
+            String[] list = c.getAssets().list("maps");
+            if (list != null) {
+                Arrays.sort(list);
+                for (int i = 0; i < list.length; i++) {
+                    if (list[i].toLowerCase(Locale.US).endsWith(".map")) return ASSET_PREFIX + "maps/" + list[i];
+                }
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    /** Abre un mapa .map sin comprimir directamente desde assets/ del APK (lectura directa sin copiarlo). */
+    static OfflineMap openAsset(android.content.Context c, String id) throws IOException {
+        String rel = id.substring(ASSET_PREFIX.length());
+        android.content.res.AssetFileDescriptor afd = c.getAssets().openFd(rel);
+        long off = afd.getStartOffset();
+        long len = afd.getDeclaredLength();
+        if (len <= 0) {
+            try { afd.close(); } catch (Throwable ignored) { }
+            throw new IOException("mapa integrado comprimido o vacío");
+        }
+        return new OfflineMap(null, id, assetName(id), afd.createInputStream(), off, len);
     }
 
     void close() {
@@ -172,10 +213,11 @@ public class OfflineMap {
     // ── lectura de bajo nivel ──
 
     private byte[] read(long pos, int len) throws IOException {
+        if (pos < 0 || len < 0 || pos + len > fileSize) throw new IOException("fin de archivo inesperado");
         byte[] out = new byte[len];
         ByteBuffer bb = ByteBuffer.wrap(out);
         synchronized (ch) {
-            ch.position(pos);
+            ch.position(baseOffset + pos);
             while (bb.hasRemaining()) if (ch.read(bb) < 0) throw new IOException("fin de archivo inesperado");
         }
         return out;

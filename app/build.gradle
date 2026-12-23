@@ -2,9 +2,15 @@ plugins {
     id 'com.android.application'
 }
 
-// Firma de release: se toma de variables de entorno (GitHub Actions). Sin ellas, el APK de release
-// queda sin firmar (así lo necesita F-Droid, que firma con su propia clave).
-def ksPath = System.getenv('STRADAOS_KEYSTORE')
+// Firma de release: variables de entorno (GitHub Actions) o keystore.properties local (ignorado en git).
+// Sin ellas, el APK de release queda sin firmar (así lo necesita F-Droid).
+def ksProps = new Properties()
+def ksPropsFile = rootProject.file('keystore.properties')
+if (ksPropsFile.exists()) ksPropsFile.withInputStream { ksProps.load(it) }
+def ksPath = System.getenv('STRADAOS_KEYSTORE') ?: ksProps.getProperty('storeFile')
+def ksStorePw = System.getenv('STRADAOS_KEYSTORE_PASSWORD') ?: ksProps.getProperty('storePassword')
+def ksAlias = System.getenv('STRADAOS_KEY_ALIAS') ?: ksProps.getProperty('keyAlias')
+def ksKeyPw = System.getenv('STRADAOS_KEY_PASSWORD') ?: ksProps.getProperty('keyPassword')
 
 // Versión de Google Play: se compila SOLO con -Pplay (play.yml: bundleRelease -Pplay para Play, assembleDebug -Pplay para la
 // «StradaOS Play Prueba»). Sin -Pplay todo queda exactamente como antes: GitHub, F-Droid y todos los workflows no cambian.
@@ -39,16 +45,16 @@ android {
         targetSdk play ? 36 : 28
         versionCode 95
         versionName '2.55.1'
-        manifestPlaceholders = [appLabel: 'StradaOS']
+        manifestPlaceholders = [appLabel: 'HondaOS']
     }
 
     signingConfigs {
         if (ksPath) {
             release {
-                storeFile file(ksPath)
-                storePassword System.getenv('STRADAOS_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('STRADAOS_KEY_ALIAS')
-                keyPassword System.getenv('STRADAOS_KEY_PASSWORD')
+                storeFile rootProject.file(ksPath)
+                storePassword ksStorePw
+                keyAlias ksAlias
+                keyPassword ksKeyPw
                 enableV1Signing true   // Android 4.x solo entiende la firma v1
                 enableV2Signing true
             }
@@ -65,7 +71,7 @@ android {
         debug {
             applicationIdSuffix '.debug'
             versionNameSuffix '-prueba'
-            manifestPlaceholders = [appLabel: play ? 'StradaOS Play Prueba' : 'StradaOS Prueba']
+            manifestPlaceholders = [appLabel: play ? 'HondaOS Play Prueba' : 'HondaOS Prueba']
             if (ksPath) signingConfig signingConfigs.release
         }
     }
@@ -86,6 +92,11 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
+    // Mapas offline (.map) integrados en assets/ sin comprimir para lectura directa sin copia extra
+    androidResources {
+        noCompress += 'map'
+    }
+
     lint {
         abortOnError false
         checkReleaseBuilds false
@@ -99,7 +110,7 @@ android {
 
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach {
-            outputFileName = play ? "StradaOS-Play-${variant.versionName}.apk" : "StradaOS-${variant.versionName}.apk"
+            outputFileName = play ? "HondaOS-Play-${variant.versionName}.apk" : "HondaOS-${variant.versionName}.apk"
         }
     }
 }

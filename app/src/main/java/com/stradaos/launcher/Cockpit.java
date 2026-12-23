@@ -308,11 +308,13 @@ final class Cockpit {
         }
     }
 
-    /** El logo oficial recortado en círculo (el disco negro con su aro rojo) con un resplandor del acento detrás. */
+    /** Emblema centrado en círculo con un resplandor del acento detrás (compatible con fondo transparente claro/oscuro). */
     static final class Logo extends View {
         private final Paint g = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint disc = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint a = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        private final Matrix m = new Matrix();
+        private final RectF dst = new RectF();
         private final Bitmap bmp;
         private final boolean light;
         private final int accent;
@@ -322,28 +324,34 @@ final class Cockpit {
             bmp = logo;
             this.light = light;
             this.accent = accent;
-            if (logo != null) a.setShader(new BitmapShader(logo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            disc.setStyle(Paint.Style.FILL);
+            disc.setColor(light ? 0xF0F5F6F8 : 0xF0111318);
+            rim.setStyle(Paint.Style.STROKE);
+            rim.setColor(Aurora.a(accent, light ? 0.65f : 0.85f));
         }
 
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
             float cx = w / 2f, cy = h / 2f, d = Math.min(w, h) / 2f;
             g.setShader(new RadialGradient(cx, cy, d,
                 new int[]{Aurora.a(accent, light ? 0.45f : 0.65f), Aurora.a(accent, light ? 0.18f : 0.28f), Aurora.a(accent, 0f)},
-                new float[]{0f, 0.75f, 1f}, Shader.TileMode.CLAMP));   // desde el centro (el disco tapa lo de adentro)
-            if (bmp != null) {
-                // el disco del logo ocupa ~80 % del dibujo; con 0,92 queda un aro rojo fino alrededor del negro
-                float rr = d * 0.70f, crop = bmp.getWidth() / 2f * 0.92f, sc = rr / crop;
-                m.setScale(sc, sc);
-                m.postTranslate(cx - bmp.getWidth() / 2f * sc, cy - bmp.getHeight() / 2f * sc);
-                a.getShader().setLocalMatrix(m);
+                new float[]{0f, 0.75f, 1f}, Shader.TileMode.CLAMP));
+            rim.setStrokeWidth(Math.max(1.5f, d * 0.045f));
+            if (bmp != null && bmp.getWidth() > 0 && bmp.getHeight() > 0) {
+                float box = d * 0.70f * 1.48f;
+                float sc = Math.min(box / bmp.getWidth(), box / bmp.getHeight());
+                float bw = bmp.getWidth() * sc, bh = bmp.getHeight() * sc;
+                dst.set(cx - bw / 2f, cy - bh / 2f, cx + bw / 2f, cy + bh / 2f);
             }
         }
 
         @Override protected void onDraw(Canvas c) {
             float cx = getWidth() / 2f, cy = getHeight() / 2f, d = Math.min(getWidth(), getHeight()) / 2f;
             if (d <= 0) return;
+            float rr = d * 0.70f;
             c.drawCircle(cx, cy, d, g);
-            if (bmp != null) c.drawCircle(cx, cy, d * 0.70f, a);
+            c.drawCircle(cx, cy, rr, disc);
+            c.drawCircle(cx, cy, rr, rim);
+            if (bmp != null) c.drawBitmap(bmp, null, dst, a);
         }
     }
 

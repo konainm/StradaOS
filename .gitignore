@@ -8,7 +8,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 
-# Claves de firma: NUNCA subirlas
+# Signing keys: NEVER commit
 *.jks
 *.keystore
 *.p12
@@ -16,6 +16,9 @@ captures/
 !app/src/main/assets/roots.pem
 keystore.properties
 
-# Sistema
+# OS files
 .DS_Store
 Thumbs.db
+
+# Locally bundled offline maps (exceed GitHub's 100 MB file limit)
+app/src/main/assets/maps/*.map

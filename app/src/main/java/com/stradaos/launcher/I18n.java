@@ -119,11 +119,22 @@ public class I18n {
         pats.add(p);
     }
 
+    /** Reemplaza el nombre visible en toda la interfaz sin romper las claves de traducción ni las URL de GitHub. */
+    static String brand(String s) {
+        if (s == null || s.length() == 0) return s;
+        if (s.indexOf("StradaOS") < 0 && s.indexOf("STRADAOS") < 0) return s;
+        return s.replace("StradaOS", "HondaOS")
+                .replace("STRADAOS", "HONDAOS")
+                .replace("konainm/HondaOS", "konainm/StradaOS")
+                .replace("lordnordic-debug/HondaOS", "lordnordic-debug/StradaOS");
+    }
+
     static String t(CharSequence cs) {
         if (cs == null) return null;
         String s = cs.toString();
-        if ("es".equals(lang) || s.length() == 0) return s;
-        return tr(s, 0);
+        if (s.length() == 0) return s;
+        if ("es".equals(lang)) return brand(s);
+        return brand(tr(s, 0));
     }
 
     /** ¿Hay traducción exacta de este texto en el idioma de ahora? (en español, siempre) */
@@ -134,7 +145,8 @@ public class I18n {
 
     /** Texto de varias líneas (diagnósticos): se traduce cada línea por separado. */
     static String lines(String s) {
-        if (s == null || "es".equals(lang)) return s;
+        if (s == null) return null;
+        if ("es".equals(lang)) return brand(s);
         String[] ls = s.split("\n", -1);
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < ls.length; i++) {
@@ -155,7 +167,7 @@ public class I18n {
     private static synchronized String tr(String s, int depth) {
         String hit = map.get(s);
         if (hit != null) return hit;
-        if (depth > 3 || s.length() > 600) return s;
+        if (depth > 5 || s.length() > 2000) return s;
         String c = cache.get(s);
         if (c != null) return c;
         String out = s;
@@ -192,6 +204,39 @@ public class I18n {
                 }
                 out = sb.toString();
                 break;
+            }
+        }
+        if (out == s && depth < 5) {
+            if (s.indexOf('\n') >= 0) {
+                String[] ls = s.split("\n", -1);
+                StringBuilder sb = new StringBuilder();
+                boolean chg = false;
+                for (int i = 0; i < ls.length; i++) {
+                    if (i > 0) sb.append('\n');
+                    String p = ls[i];
+                    String tp = p.length() == 0 ? "" : tr(p, depth + 1);
+                    if (!tp.equals(p)) chg = true;
+                    sb.append(tp);
+                }
+                if (chg) out = sb.toString();
+            } else if (s.indexOf(" · ") >= 0) {
+                String[] ps = s.split(" · ", -1);
+                StringBuilder sb = new StringBuilder();
+                boolean chg = false;
+                for (int i = 0; i < ps.length; i++) {
+                    if (i > 0) sb.append(" · ");
+                    String tp = ps[i].length() == 0 ? "" : tr(ps[i], depth + 1);
+                    if (!tp.equals(ps[i])) chg = true;
+                    sb.append(tp);
+                }
+                if (chg) out = sb.toString();
+            } else {
+                int col = s.indexOf(": ");
+                if (col > 0 && col < s.length() - 2 && !s.startsWith("http:") && !s.startsWith("https:") && !s.startsWith("asset:")) {
+                    String l = s.substring(0, col), r = s.substring(col + 2);
+                    String tl = tr(l, depth + 1), tr2 = tr(r, depth + 1);
+                    if (!tl.equals(l) || !tr2.equals(r)) out = tl + ": " + tr2;
+                }
             }
         }
         if (audit && out.equals(s) && missed.size() < 3000 && WORD.matcher(s).find() && missed.add(s))

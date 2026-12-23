@@ -66,7 +66,7 @@ class ObdGuide {
             Section cur = null;
             String line;
             while ((line = r.readLine()) != null) {
-                line = line.trim();
+                line = I18n.brand(line.trim());
                 if (line.length() == 0 || line.startsWith("#") && !line.startsWith("###")) continue;
                 if (line.startsWith("==")) {
                     String[] p = line.substring(2).split("\\|", 3);

@@ -319,7 +319,6 @@ public class Main extends Activity {
             sf.addAction(Intent.ACTION_SCREEN_ON);
             registerReceiver(screenReceiver, sf);
         } catch (Throwable ignored) { }
-        maybeWelcomeAtBoot();
         maybeBootApp();
         Dlg.open = 0;
         Dlg.onChange = new Runnable() { public void run() { winCheck(); } };
@@ -494,8 +493,6 @@ public class Main extends Activity {
         if (winSeen != null) winSeen.stop();
         try { stopGps(); } catch (Throwable ignored) { }   // 2.47.2: onPause ya no lo apaga al instante
         if (Canal.PLAY) Pay.end();
-        removeWelcome();
-        try { if (welcomeVoice != null) welcomeVoice.shutdown(); } catch (Throwable ignored) { }
         // fuera del hilo de la pantalla: en Android 17 (S23) quitar el observador llegó a esperar 12 s al sistema
         final android.content.ContentResolver cres = getContentResolver();
         final android.database.ContentObserver o1 = brightObs, o2 = lightsObs;
@@ -832,13 +829,9 @@ public class Main extends Activity {
         }
         h.postDelayed(new Runnable() { public void run() {
             try {
-                if (!v.startsWith("bienvenida")) removeWelcome();
                 if (settingsView != null) closeSettings();
                 closeDrawer();
                 if (v.startsWith("ajustes:")) showSettings(Integer.parseInt(v.substring(8)));
-                // 2.38: bienvenida completa («bienvenida») o quieta en un instante («bienvenida:3500», en ms)
-                else if ("bienvenida".equals(v)) showWelcome(-1);
-                else if (v.startsWith("bienvenida:")) showWelcome(Long.parseLong(v.substring(11)));
                 // 2.47: avisos de «Abrir StradaOS al encender» (Android 10+) y de «Volver a StradaOS al tocar Inicio»
                 else if ("aviso-superponer".equals(v)) askOverlay();
                 else if ("aviso-inicio".equals(v)) askGuardAccess();
@@ -1147,25 +1140,6 @@ public class Main extends Activity {
                 else if (v.startsWith("lic-codigo:")) checkCode(Faro.ID, v.substring(11));
                 else if ("lic-usb".equals(v)) importLicense(Faro.ID);
                 else if ("solo-mapa-anim".equals(v)) toggleMapOnly();
-                else if (v.startsWith("foto-demo:")) {
-                    // foto-demo:recorte (fondo transparente), foto-demo:normal (con fondo), «foto-demo:» la quita
-                    String k = v.substring(10);
-                    if (k.length() == 0) CarPhoto.delete(Main.this);
-                    else {
-                        Bitmap b = Bitmap.createBitmap(600, 260, Bitmap.Config.ARGB_8888);
-                        android.graphics.Canvas cv = new android.graphics.Canvas(b);
-                        if ("normal".equals(k)) cv.drawColor(0xFF8899AA);
-                        android.graphics.Paint pp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-                        pp.setColor(0xFFC0392B);
-                        cv.drawRoundRect(new android.graphics.RectF(40, 110, 560, 200), 40, 40, pp);
-                        cv.drawRoundRect(new android.graphics.RectF(170, 50, 430, 140), 50, 50, pp);
-                        pp.setColor(0xFF111111);
-                        cv.drawCircle(160, 200, 42, pp);
-                        cv.drawCircle(440, 200, 42, pp);
-                        CarPhoto.save(Main.this, b);
-                    }
-                    rebuild();
-                }
                 else if (v.startsWith("foto-vacia:")) {
                     // imágenes promocionales: en Cobalto, el recuadro de la foto sin el aviso «Toca para poner…»
                     // (se pone la foto al armar la imagen); su posición queda en logcat (StradaPromo)
@@ -1370,9 +1344,6 @@ public class Main extends Activity {
                 else if (v.startsWith("cobalto-acento:")) {   // 2.50 (#130)
                     prefs.edit().putBoolean("cobalto_accent", v.endsWith("1")).apply(); applyAccent(); rebuild();
                 }
-                else if (v.startsWith("voz-saludo:")) {   // 2.50 (#118): 0 como la música, 1 como la navegación
-                    prefs.edit().putInt("welcome_voice_route", v.endsWith("1") ? 1 : 0).apply();
-                }
                 else if (v.startsWith("nombres-derecho:")) {   // 2.50: PR #107 a prueba
                     boolean on = v.endsWith("1");
                     prefs.edit().putBoolean("map_upright_names", on).apply(); LiveMapView.setScreenLabels(on);
@@ -1397,7 +1368,6 @@ public class Main extends Activity {
                 // P3 (versión Play, Android 11+): los selectores de Android para la carpeta de videos y el .map
                 else if (Canal.PLAY && "saf-videos".equals(v)) pickVideoTree(false);
                 else if (Canal.PLAY && "saf-mapa".equals(v)) pickMapDocument();
-                else if (Canal.PLAY && "saf-foto".equals(v)) browseImages();
                 // P6: carpeta de videos (quitar una carpeta elegida), Android Auto sin app y diagnóstico
                 else if ("carpeta-videos".equals(v)) pickVideoDir();
                 else if ("abrir-aa".equals(v)) openAndroidAuto();
@@ -1518,12 +1488,12 @@ public class Main extends Activity {
                 else if ("copia-restaurar".equals(v)) backupRestore0();
                 else if ("copia-prueba".equals(v)) {
                     // ida y vuelta: se guarda una copia, se cambian datos, se restaura y deben volver los de antes
-                    prefs.edit().putString("car_name", "Carro de prueba").putFloat("odo_base_km", 12345.5f).putInt("accent", 0xFF2D7FF9).apply();
+                    prefs.edit().putString("car_tag", "PRUEBA-01").putFloat("odo_base_km", 12345.5f).putInt("accent", 0xFF2D7FF9).apply();
                     String json = Backup.build(Main.this);
                     File f = Backup.save(Main.this, Backup.primary(), "StradaOS-backup-prueba.json", json);
-                    prefs.edit().putString("car_name", "Otro").putFloat("odo_base_km", 1f).remove("accent").putString("maint", "[]").apply();
+                    prefs.edit().putString("car_tag", "OTRO").putFloat("odo_base_km", 1f).remove("accent").putString("maint", "[]").apply();
                     String err = Backup.apply(Main.this, new String(Backup.readAll(new java.io.FileInputStream(f)), "UTF-8"));
-                    boolean ok = err == null && "Carro de prueba".equals(prefs.getString("car_name", "")) && prefs.getFloat("odo_base_km", 0) == 12345.5f
+                    boolean ok = err == null && "PRUEBA-01".equals(prefs.getString("car_tag", "")) && prefs.getFloat("odo_base_km", 0) == 12345.5f
                         && prefs.getInt("accent", 0) == 0xFF2D7FF9 && Backup.apply(Main.this, "{\"app\":\"otra\"}") != null;
                     int found = Backup.find(Main.this).size();
                     Guard.log("PRUEBA copia: ok=" + ok + " error=" + err + " archivo=" + f + " encontradas=" + found + " usb=" + Backup.removable(Main.this));
@@ -1563,7 +1533,6 @@ public class Main extends Activity {
     /** 2.49 (#125): vuelve al tablero desde lo que esté abierto encima (Ajustes, paneles, cajón, video grande, Explorar). */
     private void goDashboard() {
         try {
-            if (welcome != null) return;   // la bienvenida termina sola
             if (mirageWallOpen()) closeMirageWall();
             if (videoBig != null && videoCard != null) videoMode(videoCard, 0);
             if (liveMap != null && liveMap.isExploring()) liveMap.follow();
@@ -1576,7 +1545,6 @@ public class Main extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (welcome != null) { welcome.skip(); return; }   // 2.38: Atrás salta la bienvenida
         if (mirageWallOpen()) { closeMirageWall(); return; }   // 2.46: la ventana del fondo de Mirage Glass
         if (videoBig != null && videoCard != null) { videoMode(videoCard, 0); return; }
         if (liveMap != null && liveMap.isExploring()) { liveMap.follow(); return; }
@@ -2315,61 +2283,42 @@ public class Main extends Activity {
     }
 
     private void buildCarCard() {
-        final FrameLayout card = card(carX, rowY, 300, cardH, CARD);
-        carCard = card;
-        // barra de abajo compacta: la foto crece y la velocidad baja; sin velocidad (carros sin GPS) la foto llena el resto
-        // 2.20: velocímetro analógico o mixto: el recuadro de la velocidad crece 70 y la foto se achica lo mismo
+        final FrameLayout col = new FrameLayout(this);
+        place(board, col, carX, rowY, 300, cardH);
+        carCard = col;
+        carTv = null;
+        // velocidad y aceite en su propia tarjeta abajo; arriba, sin tarjeta, la placa centrada y el vehículo transparente
         final int speedo = carSpeed ? prefs.getInt("speedo", 0) : 0;
-        // 2.20.1: el velocímetro analógico ocupa todo el ancho y el mantenimiento va debajo, dentro del arco
-        // el recuadro y la foto quedan del tamaño de la 2.20; adentro, velocímetro centrado y barrita de mantenimiento abajo
         final float gx = speedo > 0 ? 70 : 0;
-        final float dy = cardH - 380 + (carSpeed ? 0 : 130) - gx;
-        carTv = tv(prefs.getString("car_name", "Mi vehículo"), 20, TEXT, true);
-        place(card, carTv, 20, 16, 260, 26);
-        TextView chip = tv(prefs.getString("car_tag", ""), 11, Color.WHITE, true);
-        chipTv = chip;
-        chip.setPadding((int) (8 * s), (int) (3 * s), (int) (8 * s), (int) (3 * s));
-        chip.setBackground(round(RED, 8));
-        chip.setVisibility(prefs.getString("car_tag", "").trim().length() == 0 ? View.GONE : View.VISIBLE);
-        placeWrap(card, chip, 20, 46);
+        final float speedH = 120 + gx;
+        final float gap = 12;
+        final float topH = carSpeed ? (cardH - speedH - gap) : cardH;
 
+        String tag = prefs.getString("car_tag", "").trim();
+        boolean hasTag = tag.length() > 0;
+        TextView chip = tv(tag, 11, Color.WHITE, true);
+        chipTv = chip;
+        chip.setPadding((int) (10 * s), (int) (3 * s), (int) (10 * s), (int) (3 * s));
+        chip.setBackground(round(RED, 8));
+        chip.setVisibility(hasTag ? View.VISIBLE : View.GONE);
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-2, -2);
+        clp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        clp.topMargin = (int) (4 * s);
+        col.addView(chip, clp);
+
+        float imgTop = hasTag ? 34 : 6;
+        float imgH = Math.max(60, topH - imgTop - 4);
         Bitmap photo = CarPhoto.load(this);
         if (photo != null) {
             ImageView car = new ImageView(this);
-            // 2.18: una foto con fondo (sin recortar) llena el recuadro con esquinas redondas; la recortada, como siempre
-            boolean cutout = false;
-            try { cutout = CarPhoto.hasTransparency(photo); } catch (Throwable ignored) { }
-            if (cutout) car.setImageBitmap(photo);
-            else car.setImageBitmap(CarPhoto.cardCrop(photo, (int) (264 * s), (int) ((160 + dy) * s), 16 * s));
+            car.setImageBitmap(photo);
             car.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            place(card, car, 18, 78, 264, 160 + dy);
-            car.setOnLongClickListener(new View.OnLongClickListener() {
-                public boolean onLongClick(View v) { photoMenu(); return true; }
-            });
-        } else {
-            LinearLayout ph = new LinearLayout(this);
-            ph.setOrientation(LinearLayout.VERTICAL);
-            ph.setGravity(Gravity.CENTER);
-            ph.setBackground(round(INNER, 16));
-            ImageView ic = icon("directions_car", 72);
-            ic.setAlpha(0.35f);
-            ph.addView(ic, new LinearLayout.LayoutParams((int) (72 * s), (int) (72 * s)));
-            TextView t = tv("Toca para poner la foto de tu vehículo", 12, MUTED, false);
-            t.setSingleLine(false);   // con fuentes anchas (Samsung) se salía por la izquierda
-            t.setMaxLines(2);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding((int) (12 * s), (int) (6 * s), (int) (12 * s), 0);
-            ph.addView(t, new LinearLayout.LayoutParams(-1, -2));
-            if (152 + dy < 110) t.setVisibility(View.GONE);   // con el velocímetro analógico el recuadro es bajo
-            place(card, ph, 18, 82, 264, 152 + dy);
-            ph.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { pickPhoto(); }
-            });
+            place(col, car, 6, imgTop, 288, imgH);
         }
 
         FrameLayout box = new FrameLayout(this);
-        box.setBackground(round(INNER, 16));
-        place(card, box, 12, 250 + dy, 276, 118 + gx);
+        box.setBackground(round(CARD, 20));
+        place(col, box, 0, cardH - speedH, 300, speedH);
         if (!carSpeed) box.setVisibility(View.GONE);   // se arma igual: setGps y el kilometraje siguen funcionando
 
         LinearLayout lbl = new LinearLayout(this);
@@ -2380,7 +2329,7 @@ public class Main extends Activity {
         TextView vl = tv("Velocidad", 13, MUTED, false);
         vl.setPadding((int) (6 * s), 0, 0, 0);
         lbl.addView(vl);
-        placeWrap(box, lbl, 16, 12);
+        placeWrap(box, lbl, 20, 14);
 
         LinearLayout g = new LinearLayout(this);
         g.setGravity(Gravity.CENTER_VERTICAL);
@@ -2391,7 +2340,7 @@ public class Main extends Activity {
         gpsTv.setPadding((int) (6 * s), 0, 0, 0);
         g.addView(gpsTv);
         g.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        place(box, g, 120, 12, 140, 18);
+        place(box, g, 140, 14, 140, 18);
 
         LinearLayout sv = new LinearLayout(this);
         sv.setBaselineAligned(true);
@@ -2400,7 +2349,7 @@ public class Main extends Activity {
         kmh.setPadding((int) (8 * s), 0, 0, 0);
         sv.addView(speedTv);
         sv.addView(kmh);
-        placeWrap(box, sv, 16, 34);
+        placeWrap(box, sv, 20, 36);
         carGauge = null;
         if (speedo > 0) {
             lbl.setVisibility(View.GONE);
@@ -2410,19 +2359,19 @@ public class Main extends Activity {
             carGauge.setUnit(useMph());
             carGauge.setNumber(speedo == 2);
             // Velocímetro centrado, lo más grande que quepa; debajo (afuera del velocímetro) la barrita del mantenimiento
-            float bh = 118 + gx, barH = 32, gaugeH = oilHome ? bh - barH - 8 : bh - 6;
+            float bh = speedH, barH = 32, gaugeH = oilHome ? bh - barH - 10 : bh - 8;
             carGauge.setCompact(true);
-            place(box, carGauge, 4, 3, 268, gaugeH);
+            place(box, carGauge, 16, 4, 268, gaugeH);
             g.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
             gpsTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, gpsTv.getTextSize() * 10f / 11f);
-            box.removeView(g);   // ya estaba puesto: se vuelve a poner en la esquina de arriba a la derecha, fuera del aro
-            place(box, g, 178, 4, 90, 16);
-            if (oilHome) buildOilStrip(box, 10, bh - barH - 6, 256, barH);
+            box.removeView(g);
+            place(box, g, 194, 6, 88, 16);
+            if (oilHome) buildOilStrip(box, 14, bh - barH - 8, 272, barH);
         }
-        if (oilHome && speedo == 0) buildOilBadge(box, 0, 0);
+        if (oilHome && speedo == 0) buildOilBadge(box, 2, 12);
         if (!oilHome) { oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null; }
         // Oculta: se arma igual (la velocidad y el aceite siguen actualizándose sin fallar) pero no se muestra.
-        if (!showCar) board.removeView(card);
+        if (!showCar) board.removeView(col);
         setGps(false, 0);
     }
 
@@ -2574,7 +2523,7 @@ public class Main extends Activity {
         oilBar = new View(this);
         bar.addView(oilBar, new FrameLayout.LayoutParams(0, -1));
         col.addView(bar, new LinearLayout.LayoutParams(-1, (int) (4 * s)));
-        place(box, col, 176 + ox, 44 + oy, 88 - ox, 58);
+        place(box, col, 178 + ox, 44 + oy, 90, 58);
         col.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { badgeMenu(); } });
         updateOilBadge();
     }
@@ -5271,9 +5220,6 @@ public class Main extends Activity {
         View.OnClickListener cardTap = new View.OnClickListener() { public void onClick(View v) {
             if (oilTap) badgeMenu(); else showSettings(C_VEHICLE);
         }};
-        View.OnLongClickListener photoLong = new View.OnLongClickListener() {
-            public boolean onLongClick(View v) { photoMenu(); return true; }
-        };
         Bitmap photo = CarPhoto.load(this);
         if (photo != null) {
             boolean cut = false;
@@ -5291,7 +5237,6 @@ public class Main extends Activity {
                 pv = car;
             }
             pv.setOnClickListener(cardTap);
-            pv.setOnLongClickListener(photoLong);
         } else if (emptyPhotoSlot) {
             final View slot = new View(this);
             place(card, slot, px0, cy + 4, pw, ch - 8);
@@ -5300,24 +5245,6 @@ public class Main extends Activity {
                 slot.getLocationOnScreen(l);
                 android.util.Log.w("StradaPromo", "hueco " + l[0] + "," + l[1] + "," + slot.getWidth() + "," + slot.getHeight());
             }}, 2500);
-        } else {
-            LinearLayout ph = new LinearLayout(this);
-            ph.setOrientation(LinearLayout.VERTICAL);
-            ph.setGravity(Gravity.CENTER);
-            ph.setBackground(round(Prem.soft(LIGHT), 16));
-            float is = Math.min(56, ch * 0.45f);
-            ImageView ic = icon("directions_car", is);
-            ic.setAlpha(0.4f);
-            ph.addView(ic, new LinearLayout.LayoutParams((int) (is * s), (int) (is * s)));
-            TextView t = tv("Toca para poner la foto de tu vehículo", 12, MUTED, false);
-            t.setSingleLine(false);
-            t.setMaxLines(2);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding((int) (10 * s), (int) (4 * s), (int) (10 * s), 0);
-            ph.addView(t, new LinearLayout.LayoutParams(-1, -2));
-            if (ch < 90) t.setVisibility(View.GONE);
-            place(card, ph, px0, cy + 4, pw, ch - 8);
-            ph.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { pickPhoto(); } });
         }
         float ox = sk * (stripY + stripH) / hh + m;   // la barrita del mantenimiento sigue el borde inclinado
         if (oilHome) premOilStrip(card, ox, stripY, w - ox - m, stripH);
@@ -6087,13 +6014,9 @@ public class Main extends Activity {
             LinearLayout logo = new LinearLayout(this);
             logo.setGravity(Gravity.CENTER);
             ImageView li = new ImageView(this);
-            li.setImageBitmap(asset("logo.png"));
+            li.setImageBitmap(asset(LIGHT ? "logo_light.png" : "logo.png"));
             li.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            logo.addView(li, new LinearLayout.LayoutParams((int) (22 * s), (int) (22 * s)));
-            TextView lt = tv("", 15, TEXT, true);
-            lt.setText("StradaOS");
-            lt.setPadding((int) (8 * s), 0, 0, 0);
-            logo.addView(lt);
+            logo.addView(li, new LinearLayout.LayoutParams((int) (136 * s), (int) (32 * s)));
             place(board, logo, x + w / 2 - 80, y, 160, cdTopH);
             obdHide.add(logo);   // 2.52: con los datos del motor arriba, el logo deja el centro libre
         }
@@ -6860,7 +6783,7 @@ public class Main extends Activity {
 
     /** Algo de StradaOS está abierto encima del inicio. */
     private boolean winBusy() {
-        return settingsView != null || drawer != null || Dlg.open > 0 || welcome != null || videoBig != null || idleView != null
+        return settingsView != null || drawer != null || Dlg.open > 0 || videoBig != null || idleView != null
             || (vpanel != null && vpanel.isOpen()) || (ppanel != null && ppanel.isOpen()) || mirageWallOpen();
     }
 
@@ -7177,7 +7100,6 @@ public class Main extends Activity {
     /** Al encender (o al despertar después de un buen rato): la app elegida, cuando terminen la bienvenida y la app de arranque. */
     private void winBoot(long delay) {
         if (winPkg() == null || !winOk()) return;
-        if (welcome != null) delay = Math.max(delay, welcome.remaining() + 500);
         if (prefs.getString("boot_app", "").length() > 0 && SystemClock.elapsedRealtime() < 5 * 60000L) delay = Math.max(delay, 8000);
         h.postDelayed(new Runnable() { public void run() {
             if (isFinishing() || !(premium && Prem.cristal())) return;
@@ -9873,7 +9795,7 @@ public class Main extends Activity {
         place(stage, ckHoleMask, 0, 0, mapW, mapH);
         ckRing = new Cockpit.Ring(this, s, LIGHT, RED);
         place(stage, ckRing, 0, 0, mapW, mapH);
-        ckLogo = new Cockpit.Logo(this, asset("logo.png"), LIGHT, RED);
+        ckLogo = new Cockpit.Logo(this, asset(LIGHT ? "logo_mark_light.png" : "logo_mark.png"), LIGHT, RED);
         place(stage, ckLogo, mapW / 2 - ckLogoL / 2, ckLogoY - ckLogoL / 2, ckLogoL, ckLogoL);
         ckGauge = new Cockpit.Gauge(this, s);
         ckGauge.setTheme(LIGHT, RED, TEXT, MUTED);
@@ -11194,18 +11116,6 @@ public class Main extends Activity {
             place(card, ot, p, 42, arCarW - 2 * p, 17 * FONT);
             textB = 42 + 17 * FONT + 4;
         }
-        // «Tu foto»: la foto de Tu vehículo (también con una presión larga sobre el carro)
-        LinearLayout pb = new LinearLayout(this);
-        pb.setGravity(Gravity.CENTER);
-        pb.setBackground(round(Arco.tile(LIGHT), 18));
-        ImageView pi = icon("photo_camera", 16);
-        pi.setColorFilter(TEXT);
-        pb.addView(pi, new LinearLayout.LayoutParams((int) (16 * s), (int) (16 * s)));
-        TextView pt = tv("Tu foto", 12.5f, TEXT, true);
-        pt.setPadding((int) (6 * s), 0, 0, 0);
-        pb.addView(pt);
-        place(card, pb, arCarW - p - btnW + 6, 12, btnW - 6, 36);
-        pb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { photoMenu(); } });
         Bitmap photo = CarPhoto.load(this);
         boolean cut = false;
         float ph = arCarH - textB - 10, pw = arCarW - 2 * p + 8;
@@ -11216,7 +11126,6 @@ public class Main extends Activity {
         View car = new Arco.Car(this, photo, cut, Carbono.car(prefs.getString("carb_car", "silver")), LIGHT, RED);
         place(card, car, p - 4, textB, pw, ph);
         car.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
-        car.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { photoMenu(); return true; } });
         card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
     }
 
@@ -15350,20 +15259,18 @@ public class Main extends Activity {
     private void wizardWelcome() {
         new TB(this, dlg())
             .setTitle("Bienvenido a StradaOS")
-            .setMessage("Vamos a dejar el launcher a tu gusto: tu nombre, tu vehículo, el color y la foto. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.")
+            .setMessage("Vamos a dejar el launcher a tu gusto: tu nombre, la etiqueta y el color. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.")
             .setPositiveButton("Empezar", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
                     ask("user_name", "¿Cómo te llamas?", "", new Runnable() { public void run() {
-                    ask("car_name", "Nombre del vehículo (ej.: Mazda 2, Spark GT)", "Mi vehículo", new Runnable() { public void run() {
                     ask("car_tag", "Etiqueta corta (versión o placa). Déjalo vacío si no quieres", "", new Runnable() { public void run() {
                     chooseAccent(new Runnable() { public void run() {
                     chooseFontSize(new Runnable() { public void run() {
                         prefs.edit().putBoolean("setup_done", true).apply();
                         rebuild();
                         reviewShortcuts(new Runnable() { public void run() {
-                            if (!askDefaultHome(new Runnable() { public void run() { pickPhoto(); } })) pickPhoto();
+                            askDefaultHome(null);
                         } });
-                    }});
                     }});
                     }});
                     }});
@@ -15487,42 +15394,7 @@ public class Main extends Activity {
             .show();
     }
 
-    // ── foto del vehículo ──
-
-    private static final int REQ_PHOTO = 41;
-
-    private void photoMenu() {
-        final boolean has = CarPhoto.load(this) != null;
-        String[] opts = has ? new String[]{"Elegir otra foto", "Quitar la foto"} : new String[]{"Elegir foto"};
-        new TB(this, dlg())
-            .setTitle("Foto del vehículo")
-            .setItems(opts, new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) {
-                    if (w == 0) pickPhoto();
-                    else { CarPhoto.delete(Main.this); rebuild(); }
-                }
-            }).show();
-    }
-
-    private void pickPhoto() {
-        new TB(this, dlg())
-            .setTitle("¿De dónde sacamos la foto?")
-            .setMessage("Consejo: usa una foto del carro de lado o de frente. Se usa tal cual, así que se ve mejor recortada (PNG sin fondo) o con un fondo liso.")
-            .setPositiveButton("Memoria / USB", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { browseImages(); }
-            })
-            .setNeutralButton("Galería", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) {
-                    try {
-                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                        i.setType("image/*");
-                        startActivityForResult(Intent.createChooser(i, "Elige la foto"), REQ_PHOTO);
-                    } catch (Throwable e) { browseImages(); }
-                }
-            })
-            .setNegativeButton("Cancelar", null)
-            .show();
-    }
+    // ── resultados de selectores (Android Auto / copias / íconos) ──
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
@@ -15554,37 +15426,6 @@ public class Main extends Activity {
             }
             return;
         }
-        if (req != REQ_PHOTO || res != RESULT_OK || data == null || data.getData() == null) return;
-        final Uri uri = data.getData();
-        processPhoto(new CarPhoto.Opener() {
-            public InputStream open() throws Exception { return getContentResolver().openInputStream(uri); }
-        });
-    }
-
-    private void browseImages() {
-        // versión Play en Android 11+: Android no deja buscar fotos en la memoria; se eligen con su selector
-        if (Canal.PLAY && Store.saf()) { pickImageDocument(REQ_PHOTO, null); return; }
-        findImages(15000, "Buscando fotos…", new FilesCb() {
-            public void on(final List<File> found) {
-                if (found.isEmpty()) {
-                    toast("No encontré fotos (.jpg/.png). Cópialas a la memoria USB o a Download.");
-                    return;
-                }
-                final int n = Math.min(found.size(), 80);
-                String[] names = new String[n];
-                for (int i = 0; i < n; i++) names[i] = found.get(i).getName() + "  ·  " + found.get(i).getParentFile().getName();
-                new TB(Main.this, dlg())
-                    .setTitle("Elige la foto")
-                    .setItems(names, new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface d, int w) {
-                            final File f = found.get(w);
-                            processPhoto(new CarPhoto.Opener() {
-                                public InputStream open() throws Exception { return new java.io.FileInputStream(f); }
-                            });
-                        }
-                    }).setNegativeButton("Cancelar", null).show();
-            }
-        });
     }
 
     interface FilesCb { void on(List<File> found); }
@@ -15648,106 +15489,6 @@ public class Main extends Activity {
             if (f.isDirectory() && !n.startsWith(".") && !"Android".equals(n) && !"LOST.DIR".equals(n)
                     && !n.equalsIgnoreCase("thumbnails") && !"StradaDiag".equals(n)) scanImages(f, depth - 1, out, minBytes);
         }
-    }
-
-    private void processPhoto(final CarPhoto.Opener opener) {
-        // 2.18 (Andrés): ya no se quita el fondo solo; la foto se usa tal cual (derecha) y quitarlo es opcional
-        final ProgressDialogLite pd = new ProgressDialogLite("Abriendo la foto…");
-        new Thread(new Runnable() {
-            public void run() {
-                Bitmap src = null;
-                String err = null;
-                boolean already = false;
-                try {
-                    src = CarPhoto.decode(opener);
-                    already = CarPhoto.hasTransparency(src);
-                } catch (Throwable e) {
-                    err = e.getMessage();
-                }
-                final Bitmap fsrc = src;
-                final String ferr = err;
-                final boolean falready = already;
-                runOnUiThread(new Runnable() {
-                    public void run() {
-                        pd.dismiss();
-                        if (fsrc == null) { toast("No se pudo abrir la imagen" + (ferr != null ? ": " + ferr : "")); return; }
-                        previewPhoto(fsrc, null, 0, falready);
-                    }
-                });
-            }
-        }).start();
-    }
-
-    /**
-     * Vista previa de la foto. Sin recortar: se guarda tal cual (achicada). «Quitar el fondo» es opcional y se puede
-     * repetir con más fuerza; «Usar la foto original» vuelve a la foto completa.
-     */
-    private void previewPhoto(final Bitmap src, final Bitmap cut, final int strength, final boolean already) {
-        final Bitmap shown = cut != null ? CarPhoto.fitToCard(cut) : already ? CarPhoto.fitToCard(src) : CarPhoto.scaled(src, 900);
-        FrameLayout box = new FrameLayout(this);
-        box.setBackgroundColor(CARD);
-        int pad = (int) (16 * s);
-        box.setPadding(pad, pad, pad, pad);
-        ImageView iv = new ImageView(this);
-        iv.setImageBitmap(shown);
-        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        FrameLayout.LayoutParams ivlp = new FrameLayout.LayoutParams((int) (396 * s), (int) (240 * s));
-        ivlp.gravity = Gravity.CENTER;   // en pantallas anchas la foto quedaba pegada a la izquierda
-        box.addView(iv, ivlp);
-        String title = already ? "La foto ya trae fondo transparente"
-                : cut == null ? "Vista previa"
-                : "Sin fondo · nivel " + (strength + 1) + " de 4" + (strength >= 2 ? " (también quita el reflejo del piso)" : "");
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(box);
-        final AlertDialog[] dref = new AlertDialog[1];
-        if (cut != null) {
-            // botón de verdad (no un letrero): volver a la foto completa
-            TextView back = tv("Usar la foto original, con fondo", 14, TEXT, true);
-            back.setGravity(Gravity.CENTER);
-            back.setBackground(round(BTN, 12));
-            back.setPadding(pad, (int) (12 * s), pad, (int) (12 * s));
-            back.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-                if (dref[0] != null) try { dref[0].dismiss(); } catch (Throwable ignored) { }
-                previewPhoto(src, null, 0, false);
-            }});
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.setMargins(pad, pad / 2, pad, 0);
-            col.addView(back, lp);
-        }
-        AlertDialog.Builder b = new TB(this, dlg())
-            .setTitle(title)
-            .setView(col)
-            .setPositiveButton("Usar esta", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) {
-                    if (CarPhoto.save(Main.this, shown)) { toast("Foto guardada"); rebuild(); }
-                    else toast("No se pudo guardar la foto");
-                }
-            })
-            .setNegativeButton("Cancelar", null);
-        if (!already && strength < 3) {
-            b.setNeutralButton(cut == null ? "Quitar el fondo" : "Quitar más fondo", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) {
-                    final int next = cut == null ? 1 : strength + 1;
-                    final ProgressDialogLite pd = new ProgressDialogLite("Quitando el fondo…");
-                    new Thread(new Runnable() {
-                        public void run() {
-                            Bitmap c2 = null;
-                            try { c2 = CarPhoto.removeBackground(src, next); } catch (Throwable ignored) { }
-                            final Bitmap fc2 = c2;
-                            runOnUiThread(new Runnable() {
-                                public void run() {
-                                    pd.dismiss();
-                                    if (fc2 == null && cut == null) { toast("No se detectó un fondo liso: se usa la foto tal cual"); previewPhoto(src, null, 0, false); }
-                                    else previewPhoto(src, fc2 != null ? fc2 : cut, fc2 != null ? next : strength, false);
-                                }
-                            });
-                        }
-                    }).start();
-                }
-            });
-        }
-        dref[0] = b.show();
     }
 
     /** Diálogo de espera simple (compatible con Android 4.1). */
@@ -16503,14 +16244,12 @@ public class Main extends Activity {
         sideSc.addView(side, new FrameLayout.LayoutParams(-1, -2));
         place(panel, sideSc, 16, 16, 240, 568);
         LinearLayout brand = new LinearLayout(this);
-        brand.setGravity(Gravity.CENTER_VERTICAL);
-        brand.setPadding((int) (8 * s), 0, 0, (int) (8 * s));
+        brand.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        brand.setPadding((int) (12 * s), (int) (2 * s), (int) (12 * s), (int) (10 * s));
         ImageView logo = new ImageView(this);
-        logo.setImageBitmap(asset("logo.png"));
-        brand.addView(logo, new LinearLayout.LayoutParams((int) (30 * s), (int) (30 * s)));
-        TextView bt = tv("StradaOS", 18, TEXT, true);
-        bt.setPadding((int) (10 * s), 0, 0, 0);
-        brand.addView(bt);
+        logo.setImageBitmap(asset(LIGHT ? "logo_light.png" : "logo.png"));
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        brand.addView(logo, new LinearLayout.LayoutParams((int) (156 * s), (int) (42 * s)));
         side.addView(brand);
         for (int k = 0; k < CAT_ORDER.length; k++) {
             final int i = CAT_ORDER[k];
@@ -16519,7 +16258,7 @@ public class Main extends Activity {
             String grp = catGroup(i);
             if (grp != null) {
                 TextView gt = tv("", 10.5f, MUTED, true);
-                gt.setText("StradaOS".equals(grp) ? "STRADAOS" : I18n.t(grp).toUpperCase(I18n.loc));
+                gt.setText("StradaOS".equals(grp) ? "HONDA OS" : I18n.t(grp).toUpperCase(I18n.loc));
                 gt.setPadding((int) (12 * s), (int) (6 * s), 0, (int) (3 * s));
                 side.addView(gt);
             }
@@ -16735,23 +16474,15 @@ public class Main extends Activity {
     }
 
     private void catStyle(LinearLayout body) {
-        secThemeOwn(body);   // 2.42: lo propio del tema premium puesto (antes en Pantalla de inicio)
         TextView intro = tv("Cambia el aspecto de la pantalla de inicio con un toque. Puedes seguir ajustando cada detalle en las demás secciones.", 13, MUTED, false);
         multiLine(intro);
         intro.setPadding((int) (6 * s), 0, (int) (6 * s), (int) (10 * s));
         body.addView(intro);
 
-        // 2.42: pestañas Temas gratis | Temas premium (se abre en la del tema en uso) y, a la derecha, Horizontal | Vertical
         if (stylePreview >= 0 && stylePreviewFor != vertical) stylePreview = -1;
         final boolean portrait = stylePreview < 0 ? vertical : stylePreview == 1;
-        final int tab = styleTab >= 0 ? styleTab : premiumActive() ? 1 : 0;
         LinearLayout tabs = new LinearLayout(this);
         tabs.setGravity(Gravity.CENTER_VERTICAL);
-        tabs.addView(segGroup(new String[]{"Temas gratis", "Temas premium"}, tab, new IntCb() { public void on(int i) {
-            styleTab = i;
-            settingsScroll = null;   // la otra pestaña empieza arriba
-            showSettings(C_STYLE);
-        }}));
         tabs.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         tabs.addView(segGroup(new String[]{"Horizontal", "Vertical"}, portrait ? 1 : 0, new IntCb() { public void on(int i) {
             stylePreview = i;
@@ -16760,7 +16491,6 @@ public class Main extends Activity {
         }}));
         tabs.setPadding((int) (2 * s), 0, (int) (2 * s), (int) (12 * s));
         body.addView(tabs);
-        if (tab == 1) { premiumGallery(body, portrait); return; }
 
         // mismas reglas que la pantalla de inicio, para que la miniatura muestre lo que de verdad aparece
         boolean navShown = prefs.getInt("nav_btn_size", 0) != 3;
@@ -17075,11 +16805,7 @@ public class Main extends Activity {
     private void catVehicle(LinearLayout body) {
         LinearLayout c = section(body, "Datos");
         row(c, "Tu nombre", "Aparece en el saludo de la pantalla de inicio", prefs.getString("user_name", ""), edit("user_name", "Tu nombre", ""));
-        row(c, "Nombre del vehículo", null, prefs.getString("car_name", "Mi vehículo"), edit("car_name", "Nombre del vehículo", "Mi vehículo"));
         row(c, "Etiqueta", "Versión o placa. Déjala vacía para ocultarla", prefs.getString("car_tag", ""), edit("car_tag", "Etiqueta (vacío para ocultarla)", ""));
-        LinearLayout f = section(body, "Foto");
-        row(f, "Foto del vehículo", "Se usa tal cual; si quieres, le puedes quitar el fondo", CarPhoto.load(this) != null ? "Configurada" : "Sin foto",
-            new Runnable() { public void run() { photoMenu(); } });
         LinearLayout un = section(body, "Unidades");
         String su = prefs.getString("speed_unit", "auto");
         segmented(un, "Velocidad", "Automático: mph en EE. UU. y Reino Unido", new String[]{"Auto", "km/h", "mph"}, "kmh".equals(su) ? 1 : "mph".equals(su) ? 2 : 0,
@@ -18121,15 +17847,16 @@ public class Main extends Activity {
     /** Mapa en uso: dejar de usarlo o, si lo descargó StradaOS, borrarlo. */
     private void mapFileOptions() {
         final String mf = prefs.getString("map_file", "");
-        final boolean doc = Canal.PLAY && Store.isContent(mf);
+        final boolean asset = OfflineMap.isAsset(mf);
+        final boolean doc = !asset && Canal.PLAY && Store.isContent(mf);
         final File f = new File(mf);
         File dir = MapDownload.folder(this);
-        boolean ours = !doc && f.getParentFile() != null && f.getParentFile().equals(dir);
-        String title = LiveMapView.fileMap != null ? LiveMapView.fileMap.name : doc ? Store.name(Uri.parse(mf)) : f.getName();
+        boolean ours = !asset && !doc && f.getParentFile() != null && f.getParentFile().equals(dir);
+        String title = LiveMapView.fileMap != null ? LiveMapView.fileMap.name : asset ? OfflineMap.assetName(mf) : doc ? Store.name(Uri.parse(mf)) : f.getName();
         android.app.AlertDialog.Builder b = new TB(this, dlg()).setTitle(title)
             .setMessage(ours ? "Este mapa lo descargó StradaOS. Puedes dejar de usarlo o borrarlo para liberar espacio." : "Puedes dejar de usar este mapa (el archivo no se borra).")
             .setPositiveButton("Dejar de usarlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                prefs.edit().remove("map_file").apply();
+                prefs.edit().remove("map_file").putBoolean("map_asset_init", true).apply();
                 LiveMapView.loadFile(Main.this);
                 if (doc) Store.release(Uri.parse(mf));
                 toast("Mapa sin conexión quitado");
@@ -18137,7 +17864,7 @@ public class Main extends Activity {
             }})
             .setNegativeButton("Cancelar", null);
         if (ours) b.setNeutralButton("Borrar el archivo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-            prefs.edit().remove("map_file").apply();
+            prefs.edit().remove("map_file").putBoolean("map_asset_init", true).apply();
             LiveMapView.loadFile(Main.this);
             f.delete();
             toast("Mapa borrado");
@@ -18152,7 +17879,7 @@ public class Main extends Activity {
             toast(I18n.t("Descarga en pausa") + ": " + MapDownload.error);
         } else if (MapDownload.finishedOk && LiveMapView.fileMap != null) {
             MapDownload.finishedOk = false;
-            toast("Mapa descargado y listo: " + LiveMapView.fileMap.file.getName());
+            toast("Mapa descargado y listo: " + LiveMapView.fileMap.name);
             rebuild();
             if (settingsView != null) showSettings(settingsCat);
             return;
@@ -18289,24 +18016,29 @@ public class Main extends Activity {
         if (isFinishing()) return;
         // versión Play en Android 11+: solo se ven los mapas que descargó StradaOS; los demás, con el selector de Android
         final boolean saf = Canal.PLAY && Store.saf();
-        if (saf && found.isEmpty()) { pickMapDocument(); return; }
-        if (found.isEmpty()) {
+        final String bundled = OfflineMap.bundledAsset(this);
+        final int offset = bundled != null ? 1 : 0;
+        if (saf && found.isEmpty() && bundled == null) { pickMapDocument(); return; }
+        if (found.isEmpty() && bundled == null) {
             new TB(this, dlg()).setTitle("No se encontró ningún mapa")
                 .setMessage("No hay archivos .map en la memoria de la pantalla ni en las USB conectadas. Toca «Cómo conseguirlo» para ver de dónde bajarlo.")
                 .setPositiveButton("Cómo conseguirlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { mapHowTo(); } })
                 .setNegativeButton("Cerrar", null).show();
             return;
         }
-        String[] items = new String[found.size() + (saf ? 1 : 0)];
+        String[] items = new String[offset + found.size() + (saf ? 1 : 0)];
+        if (bundled != null) items[0] = OfflineMap.assetName(bundled) + "\nAPK";
         for (int i = 0; i < found.size(); i++) {
             File f = found.get(i);
-            items[i] = f.getName() + "  ·  " + (f.length() / (1024 * 1024)) + " MB\n" + f.getParent();
+            items[offset + i] = f.getName() + "  ·  " + (f.length() / (1024 * 1024)) + " MB\n" + f.getParent();
         }
         if (saf) items[items.length - 1] = I18n.t("Buscar el archivo…");
         new TB(this, dlg()).setTitle("Elige el mapa")
             .setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                if (w >= found.size()) { pickMapDocument(); return; }
-                File f = found.get(w);
+                if (bundled != null && w == 0) { useMapFile(bundled, OfflineMap.assetName(bundled)); return; }
+                int idx = w - offset;
+                if (idx >= found.size()) { pickMapDocument(); return; }
+                File f = found.get(idx);
                 useMapFile(f.getAbsolutePath(), f.getName());
             }})
             .setNegativeButton("Cancelar", null).show();
@@ -18545,7 +18277,7 @@ public class Main extends Activity {
         }});
         LinearLayout bk = section(body, "Copia de seguridad");
         long lastBk = prefs.getLong("backup_last", 0);
-        row(bk, "Guardar una copia", "Ajustes, mantenimientos, kilometraje y la foto del vehículo en un archivo, en la pantalla o en una USB. Nada se sube a internet",
+        row(bk, "Guardar una copia", "Ajustes, mantenimientos y kilometraje en un archivo, en la pantalla o en una USB. Nada se sube a internet",
             lastBk > 0 ? I18n.sdf("d MMM, HH:mm").format(new Date(lastBk)) : null, new Runnable() { public void run() { backupSave(); } });
         row(bk, "Restaurar una copia", "Recupera todo después de restablecer la pantalla, o pásalo a otra pantalla", null, new Runnable() { public void run() { backupRestore(); } });
         toggle(bk, "Copia automática", Canal.PLAY && Store.saf() ? "Cada vez que cambias algo se actualiza una copia en la carpeta Download/StradaOS" : "Cada vez que cambias algo se actualiza una copia en la pantalla y en la USB que esté conectada", prefs.getBoolean("backup_auto", false), new IntCb() { public void on(int i) {
@@ -18598,38 +18330,6 @@ public class Main extends Activity {
                 prefs.getBoolean("boot_play", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("boot_play", i == 1).apply(); showSettings(settingsCat);
                 }});
-        // 2.38 (#80, #48): bienvenida con el logo y saludo por voz; al activarla la voz viene encendida y se muestra una vez
-        final boolean wOn = prefs.getBoolean("welcome_on", false);
-        toggle(hm, "Bienvenida al encender", "Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla",
-            wOn, new IntCb() { public void on(int i) {
-                SharedPreferences.Editor e = prefs.edit().putBoolean("welcome_on", i == 1);
-                if (i == 1) e.putBoolean("welcome_voice", true);
-                e.apply();
-                showSettings(settingsCat);
-                if (i == 1) showWelcome(-1);
-            }});
-        if (wOn) {
-            String note = Welcome.voiceNote;
-            toggle(hm, "Saludo por voz", note != null ? note : "Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto",
-                prefs.getBoolean("welcome_voice", true), new IntCb() { public void on(int i) {
-                    prefs.edit().putBoolean("welcome_voice", i == 1).apply(); showSettings(settingsCat);
-                }});
-            // 2.50 (#118, zer0bytz): en algunas pantallas la voz no suena como música; como navegación va por otro canal
-            if (prefs.getBoolean("welcome_voice", true) && android.os.Build.VERSION.SDK_INT >= 21) {
-                String vs = Welcome.Voice.lastState;
-                String vsub = vs == null ? "Si el saludo no suena, prueba «Como la navegación» y toca «Ver la bienvenida»"
-                    : I18n.t("Última vez: {}").replace("{}", I18n.t(vs)
-                        + (Welcome.Voice.lastEndAt > Welcome.Voice.lastStartAt && Welcome.Voice.lastStartAt > 0
-                            ? " (" + Math.max(1, Math.round((Welcome.Voice.lastEndAt - Welcome.Voice.lastStartAt) / 1000f)) + " s)" : ""));
-                choice(hm, "Sonido del saludo", vsub, new String[]{"Como la música", "Como la navegación"},
-                    prefs.getInt("welcome_voice_route", 0) == 1 ? 1 : 0, new IntCb() { public void on(int i) {
-                        prefs.edit().putInt("welcome_voice_route", i).apply(); showSettings(settingsCat);
-                    }});
-            }
-            row(hm, "Ver la bienvenida", prefs.getString("user_name", "").trim().length() == 0
-                    ? "Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre" : null, null,
-                new Runnable() { public void run() { showWelcome(-1); } });
-        }
         // Salidas (issue #9): una pantalla Android 11 quedó atrapada en StradaOS tras elegirlo como launcher desde su
         // modo fábrica (toda app, incluso la ventana de desinstalar, se abría y volvía a StradaOS).
         // 2.42: antes al final de Pantalla de inicio
@@ -18819,7 +18519,7 @@ public class Main extends Activity {
         String when = i.created > 0 ? I18n.sdf("d MMM yyyy, HH:mm").format(new Date(i.created)) : "—";
         String msg = I18n.t("Copia del") + " " + when + "  ·  StradaOS " + i.version
             + (i.device.length() > 0 ? "\n" + I18n.t("Pantalla:") + " " + i.device : "")
-            + "\n" + I18n.t("Ajustes guardados:") + " " + i.settings + (i.photo ? "  ·  " + I18n.t("con la foto del vehículo") : "")
+            + "\n" + I18n.t("Ajustes guardados:") + " " + i.settings
             + "\n\n" + I18n.t("Se reemplaza toda la configuración actual de StradaOS por la de la copia.");
         new TB(this, dlg()).raw()
             .setTitle(I18n.t("¿Restaurar esta copia?"))
@@ -18880,55 +18580,6 @@ public class Main extends Activity {
      * Abre la app elegida un momento y vuelve al inicio. Solo al encender la pantalla (los primeros minutos desde
      * que arrancó Android): si StradaOS se reinicia más tarde (una actualización, un cierre) no se abre nada.
      */
-    // ───────────────────────── bienvenida (2.38, #80 + #48) ─────────────────────────
-
-    private Welcome welcome;
-    private Welcome.Voice welcomeVoice;
-    /** Una sola vez por arranque del equipo (aunque Android vuelva a crear la actividad). */
-    private static boolean welcomeBootDone;
-
-    private boolean welcomeOn() {
-        return prefs.getBoolean("welcome_on", false) && prefs.getBoolean("setup_done", false);
-    }
-
-    /** Al encender: como la app de encendido, solo en los primeros 4 minutos desde que arrancó el equipo. */
-    private void maybeWelcomeAtBoot() {
-        if (welcomeBootDone) return;
-        welcomeBootDone = true;
-        if (!welcomeOn() || SystemClock.elapsedRealtime() > 4 * 60000L) return;
-        long boot = System.currentTimeMillis() - SystemClock.elapsedRealtime();
-        if (Math.abs(boot - prefs.getLong("welcome_boot", 0)) < 120000) return;   // ya salió en este arranque
-        prefs.edit().putLong("welcome_boot", boot).apply();
-        showWelcome(-1);
-    }
-
-    /** Muestra la bienvenida encima de todo (también de los Ajustes). freeze ≥ 0: quieta en ese instante (pruebas). */
-    private void showWelcome(long freeze) {
-        removeWelcome();
-        String g = greetingText();
-        final Welcome w = new Welcome(this, g);
-        w.freezeAt = freeze;
-        if (freeze < 0 && prefs.getBoolean("welcome_voice", true)) {
-            try { if (welcomeVoice != null) welcomeVoice.shutdown(); } catch (Throwable ignored) { }
-            Welcome.Voice.route = prefs.getInt("welcome_voice_route", 0);   // 2.50 (#118)
-            final Welcome.Voice v = new Welcome.Voice(this, g + ".", I18n.loc);
-            welcomeVoice = v;
-            w.voice = v;
-            w.onImpact = new Runnable() { public void run() { v.speak(); } };
-        }
-        w.onEnd = new Runnable() { public void run() { if (welcome == w) removeWelcome(); } };
-        welcome = w;
-        try { addContentView(w, new ViewGroup.LayoutParams(-1, -1)); }
-        catch (Throwable e) { welcome = null; }
-    }
-
-    private void removeWelcome() {
-        Welcome w = welcome;
-        welcome = null;
-        if (w == null) return;
-        try { ((ViewGroup) w.getParent()).removeView(w); } catch (Throwable ignored) { }
-    }
-
     private void maybeBootApp() {
         if (bootAppDone) return;
         bootAppDone = true;
@@ -18947,7 +18598,6 @@ public class Main extends Activity {
             obdEnsure("se encendió la pantalla", true);
             if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L) winBoot(1500);
             if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
-                if (welcomeOn()) showWelcome(-1);
                 runBootApp(1500);
             }
             screenOffAt = 0;
@@ -18957,7 +18607,6 @@ public class Main extends Activity {
     private void runBootApp(long delay) {
         final String comp = prefs.getString("boot_app", "");
         if (comp.length() == 0 || !prefs.getBoolean("setup_done", false)) return;
-        if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);   // 2.38: primero termina la bienvenida
         h.postDelayed(new Runnable() { public void run() {
             if (isFinishing()) return;
             final ComponentName cn = ComponentName.unflattenFromString(comp);
@@ -19035,7 +18684,7 @@ public class Main extends Activity {
         compatLine(b, "Android Auto / CarPlay de la pantalla", "Si la pantalla lo trae", nativeProjectionApp() != null, nativeProjectionApp() != null ? labelOf(nativeProjectionApp()) : "no detectado");
         compatLine(b, "CarPlay", "Pantalla con CarPlay o adaptador USB", carPlayApp() != null, carPlayApp() != null ? labelOf(carPlayApp()) : "no detectado");
         compatLine(b, "Mapa en 3D (inclinado) y nombre de la calle", "Android 4.1+", true, LiveMapView.fileMap != null ? "nombre de la calle desde el mapa sin conexión" : "nombre de la calle por internet (Photon)");
-        compatLine(b, "Mapa con internet seguro (TLS 1.2)", "Android 4.1+ (StradaOS lo activa)", true, SDK < 20 ? "en Android 4.x solo algunos servidores de mapas responden" : null);
+        compatLine(b, "Mapa con internet seguro (TLS 1.2)", "Android 4.1+ (incluido)", true, SDK < 20 ? "en Android 4.x solo algunos servidores de mapas responden" : null);
         compatLine(b, "Instalar actualizaciones desde la app", "Android 4.1+", true, SDK >= 26 ? "pide permiso «Instalar apps desconocidas»" : null);
         compatLine(b, "Íconos de Wi-Fi y Bluetooth arriba", "Android 4.1+", true, clwBt ? "Bluetooth: estado del celular desde la app de fábrica; toca para abrirla" : null);
         compatLine(b, "Tema según el modo oscuro del sistema", "Pantallas que lo cambian (p. ej. con las luces)", true,
@@ -19071,8 +18720,8 @@ public class Main extends Activity {
         String t = Guard.read(this);
         if (t == null) { toast("No hay fallos registrados"); return; }
         if (t.length() > 6000) t = "…" + t.substring(t.length() - 6000);
-        // el registro es para quien desarrolla StradaOS: los avisos se guardan en español, sea cual sea el idioma elegido
-        TextView v = tv(I18n.t("Registro técnico para enviar al desarrollador (se guarda en español).") + "\n\n" + t, 12, TEXT, false);
+        // traduce líneas conocidas del registro al idioma elegido
+        TextView v = tv(I18n.t("Registro técnico de fallos.") + "\n\n" + I18n.lines(t), 12, TEXT, false);
         v.setSingleLine(false);
         v.setTextIsSelectable(true);
         v.setPadding((int) (16 * s), (int) (8 * s), (int) (16 * s), (int) (8 * s));
@@ -19088,97 +18737,31 @@ public class Main extends Activity {
     }
 
     private void catAbout(LinearLayout body) {
-        LinearLayout c = section(body, "StradaOS");
-        LinearLayout r = rowBase(c, "StradaOS · Auto Head Unit UI", "Gratis y de código abierto. Una nueva vida para las pantallas Android del carro.");
+        LinearLayout c = section(body, "Acerca de");
+        LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(0, (int) (14 * s), 0, (int) (14 * s));
         ImageView logo = new ImageView(this);
-        logo.setImageBitmap(asset("logo.png"));
-        r.addView(logo, 0, new LinearLayout.LayoutParams((int) (56 * s), (int) (56 * s)));
-        ((LinearLayout.LayoutParams) r.getChildAt(1).getLayoutParams()).leftMargin = (int) (14 * s);
-        // 2.41: descarga oficial (por la página falsa stradaos.com)
-        if (Canal.PLAY) row(c, "Descarga oficial", "StradaOS es gratis. Descárgalo solo desde Google Play, GitHub o nuestra página", null,
-            new Runnable() { public void run() { linkDialog("Descarga oficial", "Las únicas fuentes oficiales de StradaOS son Google Play, GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página. Esta es StradaOS en Google Play:", Updates.PLAY_URL); } });
-        else row(c, "Descarga oficial", "StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página", null,
-            new Runnable() { public void run() { linkDialog("Descarga oficial", "StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:", Updates.SITE_URL); } });
+        logo.setImageBitmap(asset(LIGHT ? "logo_light.png" : "logo.png"));
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        r.addView(logo, new LinearLayout.LayoutParams((int) (180 * s), (int) (48 * s)));
+        c.addView(r, new LinearLayout.LayoutParams(-1, -2));
         row(c, "Versión", null, Updates.currentVersion(this), null);
         row(c, "Android de la pantalla", "Real: " + androidName(SDK) + " · ver qué funciona aquí", android.os.Build.VERSION.RELEASE + " (API " + SDK + ")", new Runnable() { public void run() { showCompat(); } });
-        row(c, "Registro de fallos", "Cierres inesperados o bloqueos de StradaOS en esta pantalla", Guard.read(this) == null ? "Sin fallos" : "Ver",
+        row(c, "Registro de fallos", "Cierres inesperados o bloqueos en esta pantalla", Guard.read(this) == null ? "Sin fallos" : "Ver",
             new Runnable() { public void run() { showGuardLog(); } });
-
-        LinearLayout u = section(body, "Actualizaciones");
-        if (Canal.PLAY) {   // las actualizaciones las entrega Google Play
-            row(u, "Instalado desde Google Play", "Las actualizaciones llegan por esa app", null, null);
-            row(u, "Canal de actualizaciones", null, "Google Play", null);
-        } else {
-        final boolean fd = Updates.fromFdroid(this);
-        if (fd) row(u, "Instalado desde " + Updates.storeName(this), "Las actualizaciones llegan por esa app", null, null);
-        toggle(u, fd ? "Avisar también de versiones en GitHub" : "Comprobar actualizaciones automáticamente",
-            fd ? "Opcional: las descargas de GitHub no pasan por la revisión de la tienda" : "Al abrir StradaOS con internet, una vez al día",
-            prefs.getBoolean("auto_update", !fd), new IntCb() { public void on(final int i) {
-                if (i == 1 && fd) {
-                    new TB(Main.this, dlg()).setTitle("Actualizaciones desde GitHub")
-                        .setMessage("Instalaste StradaOS desde " + Updates.storeName(Main.this) + ". Si activas esto, StradaOS revisará una vez al día las versiones publicadas en github.com/" + Updates.OWNER + "/" + Updates.REPO + " y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.")
-                        .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                            prefs.edit().putBoolean("auto_update", true).apply(); showSettings(settingsCat); } })
-                        .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { showSettings(settingsCat); } })
-                        .show();
-                    return;
-                }
-                prefs.edit().putBoolean("auto_update", i == 1).apply(); showSettings(settingsCat);
-            }});
-        row(u, "Canal de actualizaciones", null, fd ? Updates.storeName(this) : "GitHub Releases", null);
-        long last = prefs.getLong("upd_last", 0);
-        row(u, "Buscar actualizaciones", last == 0 ? "Aún no se ha comprobado"
-                : "Última comprobación: " + new SimpleDateFormat("yyyy-MM-dd HH:mm", ES).format(new Date(last)), null,
-            new Runnable() { public void run() { checkUpdates(true); } });
-        }
-
-        LinearLayout k = section(body, "Comunidad");
-        row(k, "Dar una estrella en GitHub", "Ayuda a que más personas encuentren StradaOS", "★",
-            new Runnable() { public void run() { linkDialog("Dar una estrella ⭐", "Abre el repositorio y toca «Star». ¡Gracias!", Updates.REPO_URL); } });
-        if (!Canal.PLAY) row(k, "Donar", "Si StradaOS revivió tu pantalla, invítame un café", "☕",
-            new Runnable() { public void run() { linkDialog("Apoya el proyecto ☕", "StradaOS es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.", Updates.donateUrl(Main.this)); } });
-        row(k, "Reportar un problema o sugerir algo", "Crea un «issue» en GitHub (adjunta el diagnóstico)", null,
-            new Runnable() { public void run() { linkDialog("Reportar un problema", "Cuenta tu modelo de pantalla y su versión de Android. Puedes adjuntar la carpeta StradaDiag (Sistema → Exportar diagnóstico).", Updates.ISSUES_URL); } });
-        row(k, "Código fuente", Updates.REPO_URL.replace("https://", ""), null,
-            new Runnable() { public void run() { linkDialog("Código fuente", "Licencia GPL-3.0", Updates.REPO_URL); } });
-
-        LinearLayout l = section(body, "Créditos y licencias");
-        row(l, "Licencia", "GNU General Public License v3.0", null, null);
-        row(l, "Mapas", "© colaboradores de OpenStreetMap, OpenTopoMap, Esri", null, null);
-        row(l, "Clima", "Open-Meteo.com (CC BY 4.0)", null, null);
-        row(l, "Android Auto", "Open Headunit (GPL-3.0) · Android Auto es marca de Google", null, null);
-        row(l, "Códigos QR", "QR Code generator library · Project Nayuki (MIT)", null, null);
-        row(l, "Íconos", "Material Symbols (Apache 2.0)", null, null);
-        row(l, "Certificados raíz", "Mozilla CA (certifi, MPL-2.0)", null, null);
     }
 
     // ───────────────────────── actualizaciones, estrella y donaciones ─────────────────────────
 
     private boolean updBusy, promptShown;
 
-    /** Al volver al inicio: busca versión nueva (1 vez al día) o, si toca, el recuadro «¿Te gusta StradaOS?». */
+    /** Al volver al inicio: revisa launcher predeterminado y alertas de mantenimiento. */
     private void autoChecks() {
-        if (welcome != null) { h.postDelayed(new Runnable() { public void run() { autoChecks(); } }, welcome.remaining() + 800); return; }
         if (!hasWindowFocus() || settingsView != null || drawer != null) return;
         if (!homeAsked && prefs.getBoolean("setup_done", false) && !prefs.getBoolean("home_never", false) && askDefaultHome(null)) return;
         if (oilAlert()) return;
         if (maintAlert()) return;
-        long now = System.currentTimeMillis();
-        boolean auto = prefs.getBoolean("auto_update", !Updates.fromFdroid(this));
-        if (getPackageName().endsWith(".debug")) auto = false;   // la versión de prueba no ofrece actualizar a la normal
-        if (Canal.PLAY) auto = false;                            // en Play actualiza la tienda
-        if (auto && now - prefs.getLong("upd_last", 0) > 20L * 3600 * 1000) { checkUpdates(false); return; }
-        // recuadro tipo SimpMusic: tras 5 días de uso y 15 aperturas, y luego cada 45 días si eligió «Más tarde»
-        int opens = prefs.getInt("opens", 0) + 1;
-        long first = prefs.getLong("first_use", 0);
-        SharedPreferences.Editor e = prefs.edit().putInt("opens", opens);
-        if (first == 0) e.putLong("first_use", first = now);
-        e.apply();
-        long next = prefs.getLong("enjoy_next", first + 5L * 24 * 3600 * 1000);
-        if (!promptShown && opens >= 15 && now >= next && !prefs.getBoolean("enjoy_done", false)) {
-            promptShown = true;
-            enjoyDialog();
-        }
     }
 
     private void checkUpdates(final boolean manual) {
@@ -19237,14 +18820,14 @@ public class Main extends Activity {
                 + "\nActualiza desde " + Updates.storeName(this) + " cuando llegue. Descargar de GitHub omite la revisión de la tienda."));
             b.setPositiveButton("Entendido", null)
              .setNeutralButton("Ver en GitHub", new DialogInterface.OnClickListener() {
-                 public void onClick(DialogInterface d, int w) { linkDialog("StradaOS " + r.version, "Descarga desde GitHub:", r.pageUrl); } })
+                 public void onClick(DialogInterface d, int w) { linkDialog("HondaOS " + r.version, "Descarga desde GitHub:", r.pageUrl); } })
              .show();
             return;
         }
         b
             .setPositiveButton(r.apkUrl != null ? "Descargar e instalar" : "Ver en GitHub", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
-                    if (r.apkUrl != null) downloadUpdate(r); else linkDialog("StradaOS " + r.version, "Descarga la nueva versión desde:", r.pageUrl);
+                    if (r.apkUrl != null) downloadUpdate(r); else linkDialog("HondaOS " + r.version, "Descarga la nueva versión desde:", r.pageUrl);
                 }
             })
             .setNeutralButton("Omitir esta versión", new DialogInterface.OnClickListener() {
@@ -19314,7 +18897,7 @@ public class Main extends Activity {
             final File f = out;
             runOnUiThread(new Runnable() { public void run() {
                 pd.dismiss();
-                if (f != null) installFile(f, "StradaOS " + r.version);
+                if (f != null) installFile(f, "HondaOS " + r.version);
                 else linkDialog("Descárgala desde tu celular", "Esta pantalla no pudo descargar el archivo. Escanea el código, descarga el APK y pásalo por USB.", r.pageUrl);
             }});
         }}).start();
@@ -19327,8 +18910,9 @@ public class Main extends Activity {
         int pad = (int) (22 * s);
         box.setPadding(pad, pad, pad, (int) (6 * s));
         ImageView logo = new ImageView(this);
-        logo.setImageBitmap(asset("logo.png"));
-        box.addView(logo, new LinearLayout.LayoutParams((int) (64 * s), (int) (64 * s)));
+        logo.setImageBitmap(asset(LIGHT ? "logo_light.png" : "logo.png"));
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        box.addView(logo, new LinearLayout.LayoutParams((int) (200 * s), (int) (54 * s)));
         TextView t = tv("¿Disfrutando StradaOS?", 20, TEXT, true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, (int) (14 * s), 0, (int) (8 * s));
@@ -20843,8 +20427,7 @@ public class Main extends Activity {
     private boolean phoneOn() { return prefs.getBoolean("link_on", false); }
 
     private String linkName() {
-        String car = prefs.getString("car_name", "");
-        return car == null || car.trim().length() == 0 || "Mi vehículo".equals(car) ? "StradaOS" : "StradaOS · " + car.trim();
+        return "HondaOS";
     }
 
     /** Enciende, apaga o renombra el receptor según el ajuste. */

@@ -11,10 +11,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 
-/** Foto del vehículo: carga, quita el fondo (relleno desde los bordes), recorta y guarda como PNG. */
+/** Foto fija del vehículo y decodificador de imágenes para íconos. */
 public class CarPhoto {
 
-    static final String FILE = "car_custom.png";
+    static final String DEFAULT_DARK = "car_default_dark.png";
+    static final String DEFAULT_LIGHT = "car_default_light.png";
     static final int MAX = 900;          // lado máximo al procesar (memoria/CPU de pantallas antiguas)
 
     public interface Opener { InputStream open() throws Exception; }
@@ -281,24 +282,16 @@ public class CarPhoto {
         return out;
     }
 
-    public static boolean save(Context ctx, Bitmap b) {
-        try {
-            FileOutputStream os = new FileOutputStream(new File(ctx.getFilesDir(), FILE));
-            b.compress(Bitmap.CompressFormat.PNG, 100, os);
-            os.close();
-            return true;
-        } catch (Throwable e) {
-            return false;
-        }
-    }
-
+    /** Carga siempre la imagen fija del vehículo según el tema claro u oscuro. */
     public static Bitmap load(Context ctx) {
-        File f = new File(ctx.getFilesDir(), FILE);
-        if (!f.exists()) return null;
-        try { return BitmapFactory.decodeFile(f.getAbsolutePath()); } catch (Throwable e) { return null; }
-    }
-
-    public static void delete(Context ctx) {
-        new File(ctx.getFilesDir(), FILE).delete();
+        InputStream in = null;
+        try {
+            in = ctx.getAssets().open(Main.LIGHT ? DEFAULT_LIGHT : DEFAULT_DARK);
+            return BitmapFactory.decodeStream(in);
+        } catch (Throwable e) {
+            return null;
+        } finally {
+            try { if (in != null) in.close(); } catch (Throwable ignored) { }
+        }
     }
 }

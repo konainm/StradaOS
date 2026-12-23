@@ -177,12 +177,14 @@ class ThemeThumb extends View {
     }
 
     private void carCard(Canvas c, float x, float y, float w, float h, float crad) {
-        rr(c, x, y, x + w, y + h, crad, Main.CARD);
+        float gap = h * 0.035f, botH = h * 0.32f, topH = h - botH - gap;
         float cx = x + w / 2;
-        rr(c, x + w * 0.1f, y + h * 0.1f, x + w * 0.9f, y + h * 0.55f, crad * 0.7f, a(Main.BTN, 0.9f));
-        rr(c, cx - w * 0.16f, y + h * 0.25f, cx + w * 0.16f, y + h * 0.4f, crad * 0.5f, a(Main.SOFT, 0.55f));
-        rr(c, x + w * 0.1f, y + h * 0.68f, x + w * 0.28f, y + h * 0.88f, crad * 0.3f, a(Main.TEXT, 0.85f));
-        rr(c, x + w * 0.32f, y + h * 0.8f, x + w * 0.48f, y + h * 0.87f, crad * 0.25f, a(Main.MUTED, 0.8f));
+        rr(c, cx - w * 0.16f, y + topH * 0.05f, cx + w * 0.16f, y + topH * 0.16f, crad * 0.35f, Main.RED);
+        rr(c, cx - w * 0.34f, y + topH * 0.28f, cx + w * 0.34f, y + topH * 0.90f, crad * 0.5f, a(Main.SOFT, 0.35f));
+        float by = y + topH + gap;
+        rr(c, x, by, x + w, y + h, crad, Main.CARD);
+        rr(c, x + w * 0.08f, by + botH * 0.30f, x + w * 0.28f, by + botH * 0.78f, crad * 0.3f, a(Main.TEXT, 0.85f));
+        rr(c, x + w * 0.34f, by + botH * 0.54f, x + w * 0.52f, by + botH * 0.74f, crad * 0.25f, a(Main.MUTED, 0.8f));
     }
 
     /** Reproductor en columna: carátula arriba, título y botones abajo. */

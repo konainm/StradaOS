@@ -1,136 +1,132 @@
 <div align="center">
-<img src="fastlane/metadata/android/es-ES/images/featureGraphic.png" alt="StradaOS">
-<h1>StradaOS</h1>
-<b>Una nueva vida para la pantalla Android de tu carro</b>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/src/main/assets/logo.png">
+  <source media="(prefers-color-scheme: light)" srcset="app/src/main/assets/logo_light.png">
+  <img src="app/src/main/assets/logo.png" alt="HondaOS" width="320">
+</picture>
+
+<h1>HondaOS</h1>
+<b>Custom Honda City i-VTEC Launcher for Android Car Head Units (K2501 / 1024×600)</b>
 <br><br>
-<a href="https://github.com/lordnordic-debug/StradaOS/releases"><img src="https://img.shields.io/github/v/release/lordnordic-debug/StradaOS?color=FE3211&label=versi%C3%B3n"></a>
-<a href="https://github.com/lordnordic-debug/StradaOS/releases"><img src="https://img.shields.io/github/downloads/lordnordic-debug/StradaOS/total?color=FE3211&label=descargas"></a>
-<img src="https://img.shields.io/badge/Android-4.1%2B-3DDC84?logo=android&logoColor=white">
-<a href="LICENSE"><img src="https://img.shields.io/github/license/lordnordic-debug/StradaOS?label=licencia"></a>
-<br><br>
-<a href="https://github.com/lordnordic-debug/StradaOS/releases/latest"><img src="https://raw.githubusercontent.com/NeoApplications/Neo-Backup/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" width="200" alt="Descargar en GitHub"></a>
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.stradaos.launcher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Flordnordic-debug%2FStradaOS%22%2C%22author%22%3A%22lordnordic-debug%22%2C%22name%22%3A%22StradaOS%22%7D"><img src="docs/badge_obtainium.png" height="59" alt="Obtenlo en Obtainium"></a>
-<br>
-<b>🌐 <a href="https://stradaos.org/">stradaos.org</a></b> · <a href="#english">English</a> · <a href="#português">Português</a> · <a href="#türkçe">Türkçe</a>
+<img src="https://img.shields.io/badge/Android-4.1%2B-3DDC84?logo=android&logoColor=white" alt="Android 4.1+">
+<img src="https://img.shields.io/badge/Target-1024%C3%97600%20Head%20Unit-1E2128" alt="1024x600 Head Unit">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/konainm/StradaOS?label=license" alt="License"></a>
 </div>
 
 ---
 
-> [!WARNING]
-> **StradaOS es gratis y no se vende.** **stradaos.com no es nuestro** ni tiene ninguna relación con el proyecto, aunque diga ser el sitio oficial y cobre por un «StradaOS Pro». Las únicas fuentes oficiales son este repositorio ([Releases](https://github.com/lordnordic-debug/StradaOS/releases)) y [stradaos.org](https://stradaos.org/). Si te cobraron por StradaOS, no fuimos nosotros: [avísanos](https://github.com/lordnordic-debug/StradaOS/issues).
->
-> **EN:** StradaOS is free and not for sale. **stradaos.com is not ours**, even though it claims to be official and sells a “StradaOS Pro”. Only download it from this repository or the website above. · **PT:** O StradaOS é grátis e não é vendido. **stradaos.com não é nosso**; baixe só por este repositório ou pelo site acima. · **TR:** StradaOS ücretsizdir ve satılmaz. **stradaos.com bize ait değildir**; resmi site olduğunu söylese ve “StradaOS Pro” satsa bile projeyle ilgisi yoktur. Yalnızca bu depodan veya yukarıdaki siteden indirin.
-
-**StradaOS** es un launcher (pantalla de inicio) **gratis, sin anuncios y de código abierto** para las pantallas Android de los carros. Se instala como una app más, **sin flashear ni tocar el sistema**, y si no te gusta la quitas y todo queda como estaba. Nació para revivir las radios que dicen *«Android 6»* pero por dentro corren Android 4.x, y también funciona en pantallas modernas.
+**HondaOS** is a customized, ad-free, open-source Android car head unit launcher forked from [StradaOS](https://github.com/lordnordic-debug/StradaOS) and tailored for a **Honda City i-VTEC** running on an Android K2501 (1024×600) head unit. It installs as a standard Android app with no rooting or flashing required.
 
 <p align="center">
-<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/1.png" width="49%">
-<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/2.png" width="49%">
-<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/3.png" width="49%">
-<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/5.png" width="49%">
+  <img src="app/src/main/assets/car_default_dark.png" width="44%" alt="Honda City i-VTEC Dark Mode Artwork">
+  &nbsp;&nbsp;&nbsp;
+  <img src="app/src/main/assets/car_default_light.png" width="44%" alt="Honda City i-VTEC Light Mode Artwork">
 </p>
 
-## ✨ Qué trae
+## Key Customizations
 
-**En el inicio**
-- 🗺️ **Mapa en vivo y sin conexión:** descarga el mapa de tu país desde la app (gratis, de OpenStreetMap) y úsalo sin internet. La flecha se mueve suave con el GPS.
-- 🧭 **Navegación en el mapa (opcional):** busca un lugar y StradaOS te guía giro a giro con voz, recalcula si te desvías y funciona sin internet con el mapa descargado (ruta aproximada). Viene apagada: el botón del mapa sigue abriendo Waze o Maps hasta que la elijas.
-- 📲 **Android Auto y CarPlay** con un toque: abre la app de tu pantalla o [Open Headunit](https://github.com/andreknieriem/headunit-revived) por USB.
-- 🎵 **Tu música:** título, artista y tiempo de lo que suena por Bluetooth, con controles grandes. Con Android Auto, también la carátula.
-- ⏱️ **Velocímetro**, clima, reloj y **recordatorio de cambio de aceite**.
-- 🚗 **Foto de tu vehículo** en su recuadro (si quieres, le quitas el fondo).
-- 🔧 **Escáner OBD-II (opcional):** con un ELM327 por Bluetooth clásico, Wi-Fi o cable USB, un panel encima de cualquier tema con temperatura, batería y RPM, alertas por voz, códigos de falla explicados sin internet, gráficos en vivo, IA opcional con tu propia clave y una guía dentro de la app. Viene apagado.
+- **Custom Honda Branding & Theme-Aware Logos**: Replaces launcher icons and branding with flat monochrome transparent Honda logos (`logo.png` / `logo_light.png` and `logo_mark.png` / `logo_mark_light.png`) that adapt cleanly to Dark and Light modes, with **HondaOS** / **HONDA OS** naming throughout the UI.
+- **Redesigned Left Dashboard Column**:
+  - **Frameless Vehicle Hero**: Displays your customizable license plate/trim tag centered at the top above transparent Dark/Light **Honda City i-VTEC** artwork directly on the dashboard background.
+  - **Standalone Speed & Maintenance Card**: Separates GPS speed, GPS status, and oil/maintenance tracking into its own full-width rounded card aligned with the Map and Audio cards.
+- **Streamlined Interface & First-Run Setup**:
+  - Removed vehicle name input and vehicle photo picker/override flows (locked to the bundled light/dark Honda City graphics).
+  - Removed launcher boot/welcome animations so the Android head unit's native boot animation is used cleanly.
+  - Removed the **Premium Themes** gallery from **Settings → Personalization**.
+  - Cleaned up **Settings → About** to keep only core version, compatibility, and crash-log info (removing Updates, Official Download, Community, and Credits cards, and disabling background update checks).
+- **Zero-Copy Bundled Offline Maps**: Supports bundling an uncompressed Mapsforge v5 `.map` file inside the APK (`app/src/main/assets/maps/*.map`) with direct zero-copy reads via `AssetFileDescriptor`, auto-loading on first launch with offline street names.
+- **Complete English Localization**: Full English translations across all dashboard screens, Settings, Map/GPS diagnostics, Player/Bluetooth diagnostics, and the Crash log viewer, backed by segment-aware fallback translation in `I18n`.
 
-**Diseña tu inicio**
-- **Temas:** Clásico (con 10 colores), **Aurora** y **Cobalto** gratis, **Faro** (tu carro visto desde arriba con los faros encendidos), **Carbono** (tarjetas limpias sobre un fondo azul noche o seda clara, con tu carro en grande en 8 colores) **Premium Cards** (tres columnas de tarjetas sobrias con un reproductor que se esconde para agrandar el mapa), **Sport Cockpit** (un tablero en píldora con el velocímetro deportivo y el mapa redondos; desliza para agrandar el mapa), **Mirage Glass** (tarjetas de vidrio sobre el fondo de pantalla que elijas, con la pantalla de tu celular de StradaOS Link en una ventana al costado) y **Cristal** (el mapa a pantalla completa con paneles de vidrio encima; con Android 9 o más nuevo y ventanas libres, abre cualquier app en el lugar del mapa), que se desbloquean con una donación en Ko-fi o un aporte único en GitHub Sponsors: uno por 5 USD o dos por 8 USD. Cada uno en versión oscura y clara.
-- Reproductor a la izquierda o a la derecha, tarjeta del vehículo visible u oculta, Android Auto y CarPlay plegables.
-- Barra de botones **normal, compacta o lateral** (con reproductor vertical para pantallas anchas como 1280×480).
-- Modo **claro, oscuro o automático** (por horario, con el amanecer y el atardecer o siguiendo al sistema).
+## Core Launcher Features
 
-**A tu medida**
-- Cada botón de la barra abre la app o la función que quieras. Oculta las apps que no usas.
-- 13 idiomas (español, inglés, portugués, francés, italiano, alemán, malayo, árabe, turco, chino, húngaro, polaco y ruso), km/h o mph.
-- Avisos de actualización con código QR. Pesa **alrededor de 3,5 MB**.
+- **Live & Offline Maps**: Smooth GPS-tracked map with offline Mapsforge `.map` rendering, street name display, 2D/3D view, and optional turn-by-turn navigation.
+- **Android Auto & CarPlay**: One-tap launch for your head unit's built-in projection app or [Open Headunit](https://github.com/andreknieriem/headunit-revived) over USB.
+- **Media & Bluetooth Controls**: Large driver-friendly audio controls showing track title, artist, album art, and playback progress.
+- **Speedometer & Maintenance**: Digital, analog, or mixed speedometer with GPS/OBD odometer estimation and oil/service reminders.
+- **Optional OBD-II Integration**: Connects to ELM327 Bluetooth, Wi-Fi, or USB adapters for live engine telemetry, voice alerts, charts, and trouble code explanations.
+- **Flexible Layout & Backup**: Light, Dark, or Automatic themes, customizable app dock (normal, compact, side, or hidden), and local/USB JSON backup and restore.
 
-👉 Novedades de cada versión en [Releases](https://github.com/lordnordic-debug/StradaOS/releases).
+## Compatibility
 
-## 📥 Instalación
-
-1. Descarga **`StradaOS-x.y.z.apk`** desde [Releases](https://github.com/lordnordic-debug/StradaOS/releases/latest) y cópialo a la pantalla (si usas USB, pásalo primero a la memoria interna).
-2. Activa **Ajustes → Seguridad → Orígenes desconocidos** e instálalo.
-3. Presiona **Inicio** y elige **StradaOS → Siempre**. Un asistente te guía el resto.
-
-**Android Auto en pantallas que no lo traen:** instala [Open Headunit](https://github.com/andreknieriem/headunit-revived/releases), conecta el celular por USB y toca **Android Auto**. En *Ajustes → Música* activa la carátula de Android Auto.
-
-## 📋 Compatibilidad
-
-| Mínimo | Probado |
+| Requirement | Details |
 |---|---|
-| Android 4.1 (API 16), cualquier pantalla horizontal | Android 4.2 (Autochips AC8227, 1024×600), Android 10 y Android 17 |
+| Minimum Android | Android 4.1 (API 16), landscape or portrait head units |
+| Target / Compile SDK | `targetSdk 28`, `compileSdk 35` |
+| Primary Display | 1024×600 (160 dpi) K2501 car head unit |
 
-¿La probaste en otra pantalla? Cuéntalo en un [issue](https://github.com/lordnordic-debug/StradaOS/issues).
+## Building from Source
 
-## ❓ Preguntas frecuentes
+### Prerequisites
 
-<details><summary><b>¿Por qué se llama StradaOS si no es un sistema operativo?</b></summary>
-Porque el «OS» es de <b>Open Source</b>: código abierto. StradaOS es un launcher: no reemplaza Android ni toca el sistema, solo cambia lo que ves en la pantalla del carro. Y «Strada» significa «camino» en italiano. Un launcher libre para el camino.
-</details>
+- **JDK 17** (Gradle 8.11.1 + Android Gradle Plugin 8.7.3)
+- **Android SDK** with `platforms;android-35` and `build-tools;34.0.0`
 
-<details><summary><b>Al encender sale el menú de fábrica, no StradaOS</b></summary>
-Fija StradaOS como inicio: <b>Ajustes → Sistema → Pantalla de inicio</b>. Si tu pantalla siempre vuelve a su menú al encender, activa ahí <b>«Abrir StradaOS al encender»</b>.
-</details>
+### 1. Configure Local SDK Path
 
-<details><summary><b>¿Por qué no sale la carátula con música por Bluetooth?</b></summary>
-El Bluetooth entre el celular y la radio solo envía el título, el artista y el tiempo, no la imagen. La carátula sí sale con Android Auto y con las apps de música instaladas en la pantalla.
-</details>
+Create `local.properties` (git-ignored) in the repository root:
 
-<details><summary><b>La música Bluetooth se corta o no suena</b></summary>
-Sal de la app Bluetooth con <b>Inicio</b>, no con Atrás. Revisa <b>Ajustes → Música → Audio Bluetooth</b>; ahí también está la ayuda «¿La música Bluetooth se corta o no aparece?».
-</details>
+```properties
+sdk.dir=/path/to/Android/Sdk
+```
 
-<details><summary><b>El mapa no carga o no aparece mi ubicación</b></summary>
-El mapa en vivo necesita internet; con el mapa sin conexión no. Si dice «Sin señal GPS», revisa que la antena GPS de la radio esté conectada. Deja presionado el mapa para ver el diagnóstico.
-</details>
+### 2. Optional: Bundle an Offline Map
 
-<details><summary><b>¿Cómo dejo de usar StradaOS?</b></summary>
-En <b>Ajustes → Sistema</b> puedes volver al menú de fábrica o desinstalarlo. Si la pantalla quedara en negro, reiníciala (botón <b>RES</b> o apaga y enciende el carro).
-</details>
+Offline `.map` files exceed GitHub's 100 MB limit and are git-ignored. To bundle an offline map directly inside the APK (for example, India Western Zone — Maharashtra, Gujarat, Goa):
 
-## 🔒 Privacidad
+1. Download a Mapsforge v5 `.map` file (e.g. `western-zone.map` from [download.mapsforge.org](https://download.mapsforge.org/maps/v5/asia/india/)).
+2. Place it at:
+   ```text
+   app/src/main/assets/maps/western-zone.map
+   ```
+   `app/build.gradle` automatically keeps `.map` files uncompressed (`noCompress += 'map'`) so `OfflineMap` reads tiles directly from the APK with zero extraction overhead.
 
-Sin cuentas, anuncios ni analíticas. Tu ubicación se usa solo en el equipo. Detalles en [PRIVACY.md](PRIVACY.md).
+### 3. Configure Release Signing
 
-## ☕ Apoya el proyecto
+Generate a release keystore (git-ignored) and create `keystore.properties` (also git-ignored) in the repository root:
 
-StradaOS es y seguirá siendo gratis. Si te sirvió, dale una ⭐ a este repositorio o apóyalo en **[ko-fi.com/stradaos](https://ko-fi.com/stradaos)** (tarjeta o PayPal, sin cuenta) o como patrocinador en **[GitHub Sponsors](https://github.com/sponsors/lordnordic-debug)**. Reportes, ideas y traducciones son bienvenidos: lee [CONTRIBUTING.md](CONTRIBUTING.md).
+```properties
+storeFile=hondaos-release.jks
+storePassword=your-store-password
+keyAlias=hondaos
+keyPassword=your-key-password
+```
 
-### 👥 Contribuidores
+### 4. Build the Signed Release APK
 
-Gracias a cada persona que ha aportado código, traducciones o pruebas:
+```bash
+./gradlew --no-daemon assembleRelease
+```
 
-<table>
-<tr><td align="center"><a href="https://github.com/lordnordic-debug"><img src="https://avatars.githubusercontent.com/u/293109340?v=4&s=80" width="64" height="64" alt="lordnordic-debug"><br><sub>lordnordic-debug</sub></a></td><td align="center"><a href="https://github.com/nothanks91"><img src="https://avatars.githubusercontent.com/u/21056650?v=4&s=80" width="64" height="64" alt="nothanks91"><br><sub>nothanks91</sub></a></td><td align="center"><a href="https://github.com/mryusufcan"><img src="https://avatars.githubusercontent.com/u/36123888?v=4&s=80" width="64" height="64" alt="mryusufcan"><br><sub>mryusufcan</sub></a></td><td align="center"><a href="https://github.com/imccyu"><img src="https://avatars.githubusercontent.com/u/276526105?v=4&s=80" width="64" height="64" alt="imccyu"><br><sub>imccyu</sub></a></td><td align="center"><a href="https://github.com/9M2PJU"><img src="https://avatars.githubusercontent.com/u/991353?v=4&s=80" width="64" height="64" alt="9M2PJU"><br><sub>9M2PJU</sub></a></td></tr>
-<tr><td align="center"><a href="https://github.com/MartinDean07"><img src="https://avatars.githubusercontent.com/u/81487973?v=4&s=80" width="64" height="64" alt="MartinDean07"><br><sub>MartinDean07</sub></a></td><td align="center"><a href="https://github.com/darlo-Pl"><img src="https://avatars.githubusercontent.com/u/357112707?v=4&s=80" width="64" height="64" alt="darlo-Pl"><br><sub>darlo-Pl</sub></a></td><td align="center"><a href="https://github.com/Jaacern"><img src="https://avatars.githubusercontent.com/u/135047165?v=4&s=80" width="64" height="64" alt="Jaacern"><br><sub>Jaacern</sub></a></td><td align="center"><a href="https://github.com/gugezhushou789-dotcom"><img src="https://avatars.githubusercontent.com/u/304327512?v=4&s=80" width="64" height="64" alt="gugezhushou789-dotcom"><br><sub>gugezhushou789-dotcom</sub></a></td></tr>
-</table>
+On Windows PowerShell:
 
-<a href="https://github.com/lordnordic-debug/StradaOS/graphs/contributors"><img src="https://contrib.rocks/image?repo=lordnordic-debug/StradaOS"></a>
+```powershell
+.\gradlew.bat --no-daemon assembleRelease
+```
 
-## 📄 Licencia y créditos
+The signed APK is output to:
 
-[GNU GPL v3.0](LICENSE). Mapas © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), OpenTopoMap y Esri; mapa sin conexión con un lector adaptado de [mapsforge](https://github.com/mapsforge/mapsforge) (LGPL-3.0) y mapas de [download.mapsforge.org](https://download.mapsforge.org/). Clima: [Open-Meteo](https://open-meteo.com). Android Auto con [Open Headunit](https://github.com/andreknieriem/headunit-revived) (GPL-3.0). QR de [Project Nayuki](https://github.com/nayuki/QR-Code-generator) (MIT). Íconos [Material Symbols](https://fonts.google.com/icons) (Apache 2.0).
+```text
+app/build/outputs/apk/release/HondaOS-<version>.apk
+```
 
-StradaOS es un proyecto independiente, no afiliado a Google, Apple ni a ningún fabricante. *Android Auto* es marca de Google LLC y *CarPlay* de Apple Inc. No lo manipules mientras conduces.
+## Installation on a Head Unit
 
----
+1. Copy **`HondaOS-<version>.apk`** to the head unit's internal storage (or via USB drive).
+2. Enable **Settings → Security → Unknown sources** and install the APK.
+3. Press **Home** and select **HondaOS → Always** to set it as the default launcher.
+4. Set your name, license plate tag, units, and app shortcuts in **Settings**.
 
-### English
+## Privacy
 
-**StradaOS** is a free, ad-free, open-source launcher for Android car head units (Android 4.1+, about 3.5 MB). It installs like any app, without flashing. Live and **offline maps** (download your country from the app) with optional turn-by-turn navigation, themes (Classic, Aurora, Cobalto, Faro, Carbono, Premium Cards, Sport Cockpit, Mirage Glass and Cristal), an optional OBD-II scanner panel with voice alerts and trouble codes, Android Auto and CarPlay buttons, a media card for Bluetooth and Android Auto, speedometer, weather, oil change reminder, a customizable layout (player left or right, compact or side bar), light/dark themes, portrait layout, settings backup to USB and 13 languages. *Why “OS”? It stands for **Open Source**: StradaOS is a launcher, not an operating system, and “Strada” means “road” in Italian.* [Website](https://stradaos.org/?lang=en) · [Download](https://github.com/lordnordic-debug/StradaOS/releases/latest)
+HondaOS has no accounts, no ads, and no analytics. Location and vehicle data stay on the head unit.
 
-### Português
+## License & Credits
 
-O **StradaOS** é um launcher grátis, sem anúncios e de código aberto para centrais Android de carro (Android 4.1+). Mapa ao vivo e **offline** com navegação guiada, temas, scanner OBD-II opcional, Android Auto e CarPlay, música, velocímetro, clima e um início que você personaliza. *Por que «OS»? Vem de **Open Source**: o StradaOS é um launcher, não um sistema operacional.* [Site](https://stradaos.org/?lang=pt) · [Baixar](https://github.com/lordnordic-debug/StradaOS/releases/latest)
+Licensed under the [GNU General Public License v3.0](LICENSE).
 
-### Türkçe
+- Forked from [StradaOS](https://github.com/lordnordic-debug/StradaOS) by `lordnordic-debug` and contributors.
+- Offline map rendering adapted from [Mapsforge](https://github.com/mapsforge/mapsforge) (LGPL-3.0) with map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Weather data by [Open-Meteo](https://open-meteo.com).
+- Icons from [Material Symbols](https://fonts.google.com/icons) (Apache 2.0).
 
-**StradaOS**, Android araç ekranları için ücretsiz, reklamsız ve açık kaynaklı bir başlatıcıdır (Android 4.1+, yaklaşık 3,5 MB). Herhangi bir uygulama gibi kurulur, flash gerektirmez. Canlı ve **çevrimdışı harita** (ülkenizi uygulamadan indirin), isteğe bağlı adım adım navigasyon, temalar (Klasik, Aurora, Cobalto, Faro, Carbono, Premium Cards, Sport Cockpit, Mirage Glass ve Cristal), sesli uyarılar ve arıza kodlarıyla isteğe bağlı OBD-II tarayıcı paneli, Android Auto ve CarPlay düğmeleri, Bluetooth ve Android Auto için medya kartı, hız göstergesi, hava durumu, yağ değişimi hatırlatıcısı, özelleştirilebilir düzen (oynatıcı solda veya sağda, kompakt veya yan çubuk), açık/koyu temalar, dikey düzen, USB'ye ayar yedeği ve 13 dil. *Neden “OS”? **Open Source** (açık kaynak) demek: StradaOS bir işletim sistemi değil, başlatıcıdır; “Strada” İtalyanca “yol” demektir.* [Site](https://stradaos.org/?lang=tr) · [İndir](https://github.com/lordnordic-debug/StradaOS/releases/latest)
+*HondaOS is a personal open-source project and is not affiliated with Honda Motor Co., Ltd., Google LLC, or Apple Inc. Always keep your eyes on the road.*

@@ -77,7 +77,7 @@ Morado	Purple
 Rosa	Pink
 Plata	Silver
 Bienvenido a StradaOS	Welcome to StradaOS
-Vamos a dejar el launcher a tu gusto: tu nombre, tu vehículo, el color y la foto. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.	Let's set up the launcher your way: your name, your vehicle, the color and the photo. It takes less than a minute and you can change it later with the gear ⚙.
+Vamos a dejar el launcher a tu gusto: tu nombre, la etiqueta y el color. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.	Let's set up the launcher your way: your name, tag and accent color. It takes less than a minute and you can change it later with the gear ⚙.
 Empezar	Start
 ¿Cómo te llamas?	What's your name?
 Nombre del vehículo (ej.: Mazda 2, Spark GT)	Vehicle name (e.g. Mazda 2, Spark GT)
@@ -272,6 +272,7 @@ no detectado	not detected
 Pantalla con CarPlay o adaptador USB	Screen with CarPlay or USB adapter
 Mapa con internet seguro (TLS 1.2)	Map with secure internet (TLS 1.2)
 Android 4.1+ (StradaOS lo activa)	Android 4.1+ (StradaOS enables it)
+Android 4.1+ (incluido)	Android 4.1+ (built-in)
 en Android 4.x solo algunos servidores de mapas responden	on Android 4.x only some map servers respond
 Instalar actualizaciones desde la app	Install updates from the app
 pide permiso «Instalar apps desconocidas»	asks for “Install unknown apps” permission
@@ -280,10 +281,12 @@ Registro de fallos	Crash log
 Borrar	Clear
 Registro borrado	Log cleared
 Gratis y de código abierto. Una nueva vida para las pantallas Android del carro.	Free and open source. A new life for Android car screens.
+Una nueva vida para las pantallas Android del carro.	A new life for Android car screens.
 Versión	Version
 Android de la pantalla	Screen's Android
 Real: {} · ver qué funciona aquí	Actual: {} · see what works here
 Cierres inesperados o bloqueos de StradaOS en esta pantalla	Unexpected crashes or freezes of StradaOS on this screen
+Cierres inesperados o bloqueos en esta pantalla	Unexpected crashes or freezes on this screen
 Sin fallos	No crashes
 Ver	View
 Actualizaciones	Updates
@@ -293,8 +296,10 @@ Avisar también de versiones en GitHub	Also notify about versions on GitHub
 Comprobar actualizaciones automáticamente	Check for updates automatically
 Opcional: las descargas de GitHub no pasan por la revisión de la tienda	Optional: GitHub downloads don't go through the store's review
 Al abrir StradaOS con internet, una vez al día	When StradaOS opens with internet, once a day
+Al abrir la app con internet, una vez al día	When the app opens with internet, once a day
 Actualizaciones desde GitHub	Updates from GitHub
 Instalaste StradaOS desde {}. Si activas esto, StradaOS revisará una vez al día las versiones publicadas en github.com/{} y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.	You installed StradaOS from {}. If you turn this on, StradaOS will check the versions published at github.com/{} once a day and offer to download them from there.\n\nThose downloads don't go through the store's review. GitHub may have a version a little before the store.
+Instalaste esta app desde {}. Si activas esto, revisará una vez al día las versiones publicadas en github.com/{} y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.	You installed this app from {}. If you turn this on, it will check the versions published at github.com/{} once a day and offer to download them from there.\n\nThose downloads don't go through the store's review. GitHub may have a version a little before the store.
 Activar	Turn on
 Canal de actualizaciones	Update channel
 Buscar actualizaciones	Check for updates
@@ -846,7 +851,7 @@ Registro técnico para enviar al desarrollador (se guarda en español).	Technica
 Preparando {}…	Preparing {}…
 Copia de seguridad	Backup
 Guardar una copia	Save a backup
-Ajustes, mantenimientos, kilometraje y la foto del vehículo en un archivo, en la pantalla o en una USB. Nada se sube a internet	Settings, maintenance, odometer and the vehicle photo in one file, on the screen or on a USB drive. Nothing is uploaded to the internet
+Ajustes, mantenimientos y kilometraje en un archivo, en la pantalla o en una USB. Nada se sube a internet	Settings, maintenance and odometer in one file, on the screen or on a USB drive. Nothing is uploaded to the internet
 Restaurar una copia	Restore a backup
 Recupera todo después de restablecer la pantalla, o pásalo a otra pantalla	Get everything back after resetting the screen, or move it to another screen
 Copia automática	Automatic backup
@@ -2452,3 +2457,130 @@ Un velocímetro grande en arco con tu color de acento: al acelerar deja una este
 Con {} el reproductor va debajo del velocímetro	With {} the player goes below the speedometer
 El carro que se ve mientras no pongas la foto de tu vehículo (botón «Tu foto» de la tarjeta).	The car shown until you add your vehicle's photo (the «Your photo» button on the card).
 Vuelve a su tamaño y a la esquina de abajo a la izquierda. Sobre el mapa se arrastra y se agranda o achica con su agarradera	Returns it to its size and to the bottom-left corner. On the map you can drag it and make it bigger or smaller with its handle
+
+# Complete English translations for Map/GPS, Player, Cover, Bluetooth, OBD and System diagnostics
+Nombre de la calle: {}	Street name: {}
+Calles que cruzan: {}	Cross streets: {}
+Vista: {} · teselas en el último cuadro: {}	View: {} · tiles in last frame: {}
+Memoria del mapa: {} de {} MB · repetidas: {}	Map memory: {} of {} MB · thrashing: {}
+Cuadros por segundo en movimiento ({}): {}	Moving frame rate ({}): {} fps
+Usar el mapa de internet si hay conexión: sí (ahora internet)	Use internet map when connected: yes (using internet)
+Usar el mapa de internet si hay conexión: sí (ahora el archivo)	Use internet map when connected: yes (using file)
+abierto en el intento {}	opened on attempt {}
+reintentando ({})	retrying ({})
+{} · reintentando ({})	{} · retrying ({})
+archivo	file
+internet	internet
+sin consultar todavía	not queried yet
+sin vía con nombre a menos de 30 m	no named road within 30 m
+consultas: {}	queries: {}
+se ve: {}	shown: {}
+nada	none
+{} tramos	{} segments
+{} cruces	{} crossings
+[archivo] {}	[file] {}
+cabecera inválida	invalid header
+versión de mapa no compatible: {}	unsupported map version: {}
+proyección no compatible: {}	unsupported projection: {}
+mapa sin datos	map has no data
+subarchivo inválido	invalid subfile
+archivo dañado ({})	corrupted file ({})
+mapa integrado comprimido o vacío	bundled map is compressed or empty
+fin de archivo inesperado	unexpected end of file
+error {}	error {}
+Carátula de internet: {}	Online album art: {}
+en pantalla {}	on screen {}
+Tiempo en StradaOS: {}	Time in StradaOS: {}
+canción nueva	new track
+Música USB FYT (com.syu.music): {}	FYT USB music (com.syu.music): {}
+{} avisos	{} events
+{} avisos, el último hace {} s	{} events, the last one {} s ago
+Pantalla FYT (com.syu.bt): no aplica	FYT screen (com.syu.bt): not applicable
+Pantalla FYT (com.syu.bt): {}	FYT screen (com.syu.bt): {}
+avisos {}	events {}
+por el launcher {}	via launcher {}
+por el launcher {} (hace {} s)	via launcher {} ({} s ago)
+{} (hace {} s)	{} ({} s ago)
+{}, el último hace {} s	{}, the last one {} s ago
+canción: {}	song: {}
+el servicio sourceinfo no respondió: {}	sourceinfo service didn't respond: {}
+no se pudo abrir SourceInfo: {}	couldn't open SourceInfo: {}
+conectado, sin avisos ({}): se consulta cada 2 s	connected, no events ({}): polled every 2 s
+error al leer: {}	read error: {}
+vacía	empty
+(sin archivo)	(no file)
+{} (aviso)	{} (event)
+leídas	read
+leídas, con carátula	read, with cover art
+leídas, sin carátula	read, without cover art
+el archivo no trae título: se usa su nombre	file has no title tag: using filename
+no se pudieron leer ({}): se usa el nombre del archivo	couldn't read tags ({}): using filename
+{}, hace {} s	{}, {} s ago
+cargando	buffering
+estado {}	state {}
+sin datos de la canción	no track metadata
+Z-Link sin canción: {}	Z-Link without track: {}
+se muestra «{}»	showing «{}»
+esperando sonido (música activa: {})	waiting for audio (music active: {})
+(sin textos)	(no text)
+Carátula de la fuente: {}	Source album art: {}
+{} (con ella no se busca)	{} (won't search online while present)
+Última búsqueda: {}	Last search: {}
+{}: guardada en el equipo	{}: cached on device
+{}: sin carátula (ya se buscó)	{}: no album art (already checked)
+{}: descargada de {}	{}: downloaded from {}
+{} (sin cifrar)	{} (unencrypted)
+{}: no está en MusicBrainz, iTunes ni Deezer	{}: not found on MusicBrainz, iTunes or Deezer
+{}: falló · MusicBrainz: {} · iTunes: {} · Deezer: {}	{}: failed · MusicBrainz: {} · iTunes: {} · Deezer: {}
+sin portada	no cover
+no está (404)	not found (404)
+el servidor exige https y esta pantalla no puede con su cifrado ({})	the server requires https and this head unit doesn't support its encryption ({})
+→ sin cifrar	→ unencrypted
+Conexión segura: {}	Secure connection: {}
+Fecha de la pantalla: {} (si está mal, los certificados fallan)	Head unit date: {} (if wrong, certificates fail)
+Sin canción con artista: se prueba con una de ejemplo	No song with artist playing: testing with a sample track
+Canción: {}	Song: {}
+1. MusicBrainz (buscar la canción)	1. MusicBrainz (search track)
+2. Cover Art Archive (bajar la portada)	2. Cover Art Archive (download cover)
+3. iTunes (buscar la canción)	3. iTunes (search track)
+4. iTunes (bajar la portada)	4. iTunes (download cover)
+5. Deezer (buscar la canción)	5. Deezer (search track)
+6. Deezer (bajar la portada)	6. Deezer (download cover)
+{} resultados	{} results
+{} resultados, sin álbum	{} results, no album
+no se probó (sin álbum de MusicBrainz)	skipped (no MusicBrainz album)
+no se probó (sin resultado de iTunes)	skipped (no iTunes result)
+no se probó (sin resultado de Deezer)	skipped (no Deezer result)
+encontrada	found
+sin resultado	no result
+ERROR: {}	ERROR: {}
+Se guarda en {}	Saved to {}
+abierta {} para tomar el sonido	opened {} to take audio focus
+abierta {} para tomar el sonido (luego vuelve a {})	opened {} to take audio focus (then returning to {})
+revisando la vuelta: al frente {}	checking return: in foreground {}
+revisando la vuelta: al frente {} (inicio con foco)	checking return: in foreground {} (home focused)
+no se volvió: ya estás en el inicio	didn't return: already on home screen
+no se volvió: el usuario abrió {}	didn't return: user opened {}
+vuelta al inicio	returned to home screen
+no se pudo volver: {}	couldn't return: {}
+Link: el sonido ya es Bluetooth	Link: audio is already on Bluetooth
+Link: Android Auto tiene el sonido	Link: Android Auto has audio
+Link: celular conectado, se pasa el sonido a Bluetooth	Link: phone connected, switching audio to Bluetooth
+▶ no abre la app de música: Android Auto / CarPlay conectado	▶ not opening music app: Android Auto / CarPlay connected
+Al encender: vuelta al inicio	On startup: returned to home screen
+Al encender: ▶ a {}	On startup: ▶ to {}
+Al encender: ▶ por tecla multimedia ({} no sonó con la primera)	On startup: ▶ via media key ({} didn't start on first try)
+cola {}	queue {}
+archivo demasiado grande	file too large
+la memoria no guardó el archivo completo	storage didn't save the complete file
+no se pudo leer ninguna app	couldn't read any app
+índice vacío	empty index
+no instalada	not installed
+sin número	no number
+No se pudo borrar {}	Couldn't delete {}
+Con {}, Muy grande y Enorme se ven como Grande	With {}, Extra large and Huge appear as Large
+Registro técnico de fallos.	Technical crash log.
+CIERRE INESPERADO en el hilo «{}»	UNEXPECTED CRASH on thread «{}»
+BLOQUEO: la pantalla de StradaOS no responde hace {} s	FREEZE: StradaOS screen hasn't responded for {} s
+La pantalla de StradaOS volvió a responder.	StradaOS screen started responding again.
+Se guardó en:\n{}\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de StradaOS en GitHub.	Saved to:\n{}\n\nCopy the StradaDiag folder to a USB drive to inspect or share it.
