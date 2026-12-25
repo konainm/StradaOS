@@ -1,5 +1,9 @@
 <div align="center">
-<img src="app/src/main/assets/logo.png" alt="HondaOS" width="320">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/src/main/assets/logo.png">
+  <source media="(prefers-color-scheme: light)" srcset="app/src/main/assets/logo_light.png">
+  <img src="app/src/main/assets/logo_light.png" alt="HondaOS" width="320">
+</picture>
 
 <h1>HondaOS</h1>
 <b>Custom Honda City i-VTEC Launcher for Android Car Head Units (K2501 / 1024×600)</b>
@@ -14,8 +18,11 @@
 **HondaOS** is a customized, lightweight, English-only, ad-free, open-source Android car head unit launcher forked from [StradaOS](https://github.com/lordnordic-debug/StradaOS) and tailored for a **Honda City i-VTEC** running on an Android K2501 (1024×600) head unit. It installs as a standard Android app with no rooting or flashing required.
 
 <p align="center">
-  <img src="app/src/main/assets/car_default_dark.png" width="46%" alt="Honda City i-VTEC Dark Mode Artwork">
-  <img src="app/src/main/assets/car_default_light.png" width="46%" alt="Honda City i-VTEC Light Mode Artwork">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="app/src/main/assets/car_default_dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="app/src/main/assets/car_default_light.png">
+    <img src="app/src/main/assets/car_default_light.png" width="46%" alt="Honda City i-VTEC Dashboard Artwork">
+  </picture>
 </p>
 
 ## Key Customizations
