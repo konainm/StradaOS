@@ -1,9 +1,5 @@
 <div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="app/src/main/assets/logo.png">
-  <source media="(prefers-color-scheme: light)" srcset="app/src/main/assets/logo_light.png">
-  <img src="app/src/main/assets/logo.png" alt="HondaOS" width="320">
-</picture>
+<img src="app/src/main/assets/logo.png" alt="HondaOS" width="320">
 
 <h1>HondaOS</h1>
 <b>Custom Honda City i-VTEC Launcher for Android Car Head Units (K2501 / 1024×600)</b>
@@ -15,36 +11,38 @@
 
 ---
 
-**HondaOS** is a customized, ad-free, open-source Android car head unit launcher forked from [StradaOS](https://github.com/lordnordic-debug/StradaOS) and tailored for a **Honda City i-VTEC** running on an Android K2501 (1024×600) head unit. It installs as a standard Android app with no rooting or flashing required.
+**HondaOS** is a customized, lightweight, English-only, ad-free, open-source Android car head unit launcher forked from [StradaOS](https://github.com/lordnordic-debug/StradaOS) and tailored for a **Honda City i-VTEC** running on an Android K2501 (1024×600) head unit. It installs as a standard Android app with no rooting or flashing required.
 
 <p align="center">
-  <img src="app/src/main/assets/car_default_dark.png" width="44%" alt="Honda City i-VTEC Dark Mode Artwork">
-  &nbsp;&nbsp;&nbsp;
-  <img src="app/src/main/assets/car_default_light.png" width="44%" alt="Honda City i-VTEC Light Mode Artwork">
+  <img src="app/src/main/assets/car_default_dark.png" width="46%" alt="Honda City i-VTEC Dark Mode Artwork">
+  <img src="app/src/main/assets/car_default_light.png" width="46%" alt="Honda City i-VTEC Light Mode Artwork">
 </p>
 
 ## Key Customizations
 
-- **Custom Honda Branding & Theme-Aware Logos**: Replaces launcher icons and branding with flat monochrome transparent Honda logos (`logo.png` / `logo_light.png` and `logo_mark.png` / `logo_mark_light.png`) that adapt cleanly to Dark and Light modes, with **HondaOS** / **HONDA OS** naming throughout the UI.
+- **Light, Dark & Automatic (System) Themes**: Full Light mode, Dark mode, and **Automatic** mode (following Android's system dark/light theme out of the box, with optional fixed schedule, GPS sunrise/sunset, screen brightness, or FYT headlights switching) across all cards, dialogs, icons, Honda artwork, and daytime/night map styles.
+- **Custom Honda Branding & Adaptive System Icon**:
+  - Replaces launcher branding with crisp monochrome transparent Honda logos (`logo.png` / `logo_light.png` and `logo_mark.png` / `logo_mark_light.png`) and **HondaOS** / **HONDA OS** naming across the UI.
+  - Includes a custom Android adaptive + legacy app icon (`ic_launcher`) with a gunmetal badge and centered white Honda **H** emblem for sharp visibility in both Android Light and Dark modes.
+- **9-Button Auto-Reflow Bottom Dock**:
+  - Dedicated **HondaOS Settings** button (Honda **H** + gear icon), plus separate configurable **Car Settings** and **Android Settings** dock buttons alongside Radio, Bluetooth, Camera, Browser, Files, and Apps.
+  - Per-button visibility toggles in **HondaOS Settings → App bar** (and long-press menu) — hiding any button automatically redistributes the remaining icons across the full dock width.
 - **Redesigned Left Dashboard Column**:
-  - **Frameless Vehicle Hero**: Displays your customizable license plate/trim tag centered at the top above transparent Dark/Light **Honda City i-VTEC** artwork directly on the dashboard background.
-  - **Standalone Speed & Maintenance Card**: Separates GPS speed, GPS status, and oil/maintenance tracking into its own full-width rounded card aligned with the Map and Audio cards.
-- **Streamlined Interface & First-Run Setup**:
-  - Removed vehicle name input and vehicle photo picker/override flows (locked to the bundled light/dark Honda City graphics).
-  - Removed launcher boot/welcome animations so the Android head unit's native boot animation is used cleanly.
-  - Removed the **Premium Themes** gallery from **Settings → Personalization**.
-  - Cleaned up **Settings → About** to keep only core version, compatibility, and crash-log info (removing Updates, Official Download, Community, and Credits cards, and disabling background update checks).
-- **Zero-Copy Bundled Offline Maps**: Supports bundling an uncompressed Mapsforge v5 `.map` file inside the APK (`app/src/main/assets/maps/*.map`) with direct zero-copy reads via `AssetFileDescriptor`, auto-loading on first launch with offline street names.
-- **Complete English Localization**: Full English translations across all dashboard screens, Settings, Map/GPS diagnostics, Player/Bluetooth diagnostics, and the Crash log viewer, backed by segment-aware fallback translation in `I18n`.
+  - **Frameless Vehicle Hero**: Displays your customizable license plate/trim tag centered above transparent **Honda City i-VTEC** artwork tailored for both dark and light themes.
+  - **Standalone Speed & Maintenance Card**: Separates GPS speed and centered oil/maintenance tracking into its own full-width rounded card aligned with the Map and Audio cards (with GPS indicator clutter removed).
+- **Lightweight, Streamlined UI**:
+  - Removed the entire **Personalization** / premium themes engine and non-English localization files for a fast, English-only APK (~1.6 MB).
+  - Removed vehicle name/photo overrides, boot animations, update/community/credits cards from **About**, "Radio" from the idle music card subtitle, and Android version/API text from the **Apps** drawer title.
+- **External & Optional Bundled Offline Maps**: Loads external Mapsforge v5 `.map` files from internal storage or USB (via **HondaOS Settings → Map & weather → Map file**) to keep the APK tiny, while still supporting optional zero-copy bundled `.map` files in `app/src/main/assets/maps/*.map`.
 
 ## Core Launcher Features
 
-- **Live & Offline Maps**: Smooth GPS-tracked map with offline Mapsforge `.map` rendering, street name display, 2D/3D view, and optional turn-by-turn navigation.
+- **Live & Offline Maps**: Smooth GPS-tracked light and dark maps (Classic, Clean, Midnight, and Contrast styles + dark brightness control) with offline Mapsforge `.map` rendering, street name display, 2D/3D view, and optional turn-by-turn navigation.
 - **Android Auto & CarPlay**: One-tap launch for your head unit's built-in projection app or [Open Headunit](https://github.com/andreknieriem/headunit-revived) over USB.
 - **Media & Bluetooth Controls**: Large driver-friendly audio controls showing track title, artist, album art, and playback progress.
 - **Speedometer & Maintenance**: Digital, analog, or mixed speedometer with GPS/OBD odometer estimation and oil/service reminders.
 - **Optional OBD-II Integration**: Connects to ELM327 Bluetooth, Wi-Fi, or USB adapters for live engine telemetry, voice alerts, charts, and trouble code explanations.
-- **Flexible Layout & Backup**: Light, Dark, or Automatic themes, customizable app dock (normal, compact, side, or hidden), and local/USB JSON backup and restore.
+- **Flexible Dock & Backup**: Customizable app dock (normal, compact, side, or hidden) with custom app shortcuts and local/USB JSON backup and restore.
 
 ## Compatibility
 
@@ -114,7 +112,7 @@ app/build/outputs/apk/release/HondaOS-<version>.apk
 1. Copy **`HondaOS-<version>.apk`** to the head unit's internal storage (or via USB drive).
 2. Enable **Settings → Security → Unknown sources** and install the APK.
 3. Press **Home** and select **HondaOS → Always** to set it as the default launcher.
-4. Set your name, license plate tag, units, and app shortcuts in **Settings**.
+4. Open **HondaOS Settings** on the bottom dock to set your name, license plate tag, units, and app shortcuts.
 
 ## Privacy
 

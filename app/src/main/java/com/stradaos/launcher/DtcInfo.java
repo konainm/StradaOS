@@ -220,7 +220,7 @@ public class DtcInfo {
     }
 
     private static String systemPrompt() {
-        String lang = I18n.NAMES[Math.max(0, java.util.Arrays.asList(I18n.CODES).indexOf(I18n.lang))];
+        String lang = "English";
         return "Eres un mecánico automotriz que ayuda a un conductor por la pantalla de su auto. El conductor puede estar "
             + "en carretera o en la montaña, lejos de un taller. Explica el código de falla para ese vehículo en particular "
             + "(si conoces fallas típicas de ese modelo y motor, menciónalas). Responde en " + lang + ", en texto simple sin "
@@ -258,7 +258,7 @@ public class DtcInfo {
     }
 
     private static String alertPrompt() {
-        String lang = I18n.NAMES[Math.max(0, java.util.Arrays.asList(I18n.CODES).indexOf(I18n.lang))];
+        String lang = "English";
         return "Eres un mecánico automotriz que ayuda a un conductor por la pantalla de su auto, quizás en la montaña y lejos "
             + "de un taller. El monitor OBD del auto mostró una alerta. Con los datos del motor, explica qué puede estar pasando "
             + "en ese vehículo. Responde en " + lang + ", en texto simple sin markdown, en menos de 150 palabras:\n"

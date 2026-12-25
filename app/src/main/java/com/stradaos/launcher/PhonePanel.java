@@ -769,7 +769,7 @@ class PhonePanel extends FrameLayout implements TextureView.SurfaceTextureListen
         boolean wide = w >= h * 2.1f;
         float lw = wide ? w * 0.5f : w;
         float is = Math.min(40, h * 0.27f), ts = Math.min(36, Math.max(24, h * 0.24f));
-        Faro.Icon ic = new Faro.Icon(c, n != null ? Faro.weatherIcon(n.code, n.day) : Faro.I_CLOUD, Main.TEXT);
+        StrokeIcon ic = new StrokeIcon(c, n != null ? StrokeIcon.weatherIcon(n.code, n.day) : StrokeIcon.I_CLOUD, Main.TEXT);
         ic.setStroke(1.4f);
         card.addView(ic, at(p, p, is, is));
         TextView t = tv(n != null ? I18n.integer(Math.round(n.temp)) + "°" + (n.unit != null ? n.unit : "") : "--°", ts, Main.TEXT, false);
@@ -847,7 +847,7 @@ class PhonePanel extends FrameLayout implements TextureView.SurfaceTextureListen
                 tile.setOnClickListener(new OnClickListener() { public void onClick(View v) { host.openSlot(slot); } });
                 tile.setOnLongClickListener(new OnLongClickListener() { public boolean onLongClick(View v) { host.slotMenu(slot); return true; } });
             } else {
-                iv = new Faro.Icon(c, Faro.I_PLUS, Main.MUTED);
+                iv = new StrokeIcon(c, StrokeIcon.I_PLUS, Main.MUTED);
                 tile.setContentDescription(I18n.t("Acceso directo"));
                 tile.setOnClickListener(new OnClickListener() { public void onClick(View v) { host.pickSlot(slot); } });
             }
@@ -855,6 +855,151 @@ class PhonePanel extends FrameLayout implements TextureView.SurfaceTextureListen
             il.gravity = Gravity.CENTER;
             tile.addView(iv, il);
             card.addView(tile, at(ox + (i % cols) * (t + g), oy + (i / cols) * (t + g), t, t));
+        }
+    }
+
+    /** Íconos de trazo fino para clima y acceso directo en el panel del celular. */
+    private static final class StrokeIcon extends View {
+        static final int I_SUN = 1, I_MOON = 2, I_CLOUD = 3, I_SUN_CLOUD = 4, I_MOON_CLOUD = 5, I_RAIN = 6,
+            I_DRIZZLE = 7, I_STORM = 8, I_SNOW = 9, I_FOG = 10, I_PLUS = 11;
+
+        static int weatherIcon(int code, boolean day) {
+            if (code == 0) return day ? I_SUN : I_MOON;
+            if (code <= 2) return day ? I_SUN_CLOUD : I_MOON_CLOUD;
+            if (code == 3) return I_CLOUD;
+            if (code == 45 || code == 48) return I_FOG;
+            if (code >= 51 && code <= 57) return I_DRIZZLE;
+            if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return I_RAIN;
+            if ((code >= 71 && code <= 77) || code == 85 || code == 86) return I_SNOW;
+            if (code >= 95) return I_STORM;
+            return I_CLOUD;
+        }
+
+        private final int type, color;
+        private float stroke = 1.6f;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+        private final android.graphics.Path cl = new android.graphics.Path();
+        private final RectF o = new RectF();
+        private final android.graphics.Matrix mx = new android.graphics.Matrix();
+
+        StrokeIcon(Context c, int type, int color) {
+            super(c);
+            this.type = type;
+            this.color = color;
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            if (type == I_SUN_CLOUD || type == I_MOON_CLOUD) setLayerType(LAYER_TYPE_SOFTWARE, null);
+        }
+
+        void setStroke(float st) { stroke = st; invalidate(); }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), sz = Math.min(w, h);
+            if (sz <= 0) return;
+            c.save();
+            c.translate((w - sz) / 2, (h - sz) / 2);
+            c.scale(sz / 24f, sz / 24f);
+            p.setColor(color);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(stroke);
+            drawIcon(c, type);
+            c.restore();
+        }
+
+        private void line(Canvas c, float x1, float y1, float x2, float y2) { c.drawLine(x1, y1, x2, y2, p); }
+
+        private android.graphics.Path cloudPath(float dx, float dy, float k) {
+            cl.reset();
+            cl.moveTo(18, 10);
+            cl.lineTo(16.74f, 10);
+            o.set(1, 4, 17, 20);
+            cl.arcTo(o, -14.5f, -255.5f);
+            cl.lineTo(18, 20);
+            o.set(13, 10, 23, 20);
+            cl.arcTo(o, 90, -180);
+            cl.close();
+            mx.setScale(k, k, 12, 12);
+            mx.postTranslate(dx, dy);
+            cl.transform(mx);
+            return cl;
+        }
+
+        private void cloud(Canvas c, float dx, float dy, float k) { c.drawPath(cloudPath(dx, dy, k), p); }
+
+        private void behindCloud(Canvas c, boolean sun, float dx, float dy, float k) {
+            android.graphics.Path cp = cloudPath(dx, dy, k);
+            c.save();
+            try { c.clipPath(cp, android.graphics.Region.Op.DIFFERENCE); } catch (Throwable ignored) { }
+            if (sun) sun(c, 8.4f, 8.4f, 3.4f); else moon(c, 8.8f, 8.8f, 5.6f);
+            c.restore();
+            c.drawPath(cloudPath(dx, dy, k), p);
+        }
+
+        private void sun(Canvas c, float cx, float cy, float r) {
+            c.drawCircle(cx, cy, r, p);
+            for (int i = 0; i < 8; i++) {
+                double a = Math.toRadians(i * 45);
+                float cs = (float) Math.cos(a), sn = (float) Math.sin(a);
+                line(c, cx + cs * (r + 2.2f), cy + sn * (r + 2.2f), cx + cs * (r + 4f), cy + sn * (r + 4f));
+            }
+        }
+
+        private static float norm(float a) { a %= 360; return a < 0 ? a + 360 : a; }
+
+        private void moon(Canvas c, float cx, float cy, float r) {
+            float ox = cx + r * 0.55f, oy = cy - r * 0.45f, orr = r * 0.85f;
+            double d = Math.hypot(ox - cx, oy - cy);
+            double a = (r * r - orr * orr + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, r * r - a * a));
+            double ux = (ox - cx) / d, uy = (oy - cy) / d;
+            double px = cx + a * ux, py = cy + a * uy;
+            double x1 = px - hh * uy, y1 = py + hh * ux, x2 = px + hh * uy, y2 = py - hh * ux;
+            float bite = (float) Math.toDegrees(Math.atan2(uy, ux));
+            float a1 = (float) Math.toDegrees(Math.atan2(y1 - cy, x1 - cx)), a2 = (float) Math.toDegrees(Math.atan2(y2 - cy, x2 - cx));
+            float s1 = norm(a2 - a1);
+            if (norm(bite - a1) < s1) s1 = s1 - 360;
+            path.reset();
+            o.set(cx - r, cy - r, cx + r, cy + r);
+            path.arcTo(o, a1, s1, true);
+            float b1 = (float) Math.toDegrees(Math.atan2(y2 - oy, x2 - ox)), b2 = (float) Math.toDegrees(Math.atan2(y1 - oy, x1 - ox));
+            float s2 = norm(b2 - b1);
+            if (norm(bite + 180 - b1) >= s2) s2 = s2 - 360;
+            o.set(ox - orr, oy - orr, ox + orr, oy + orr);
+            path.arcTo(o, b1, s2);
+            path.close();
+            c.drawPath(path, p);
+        }
+
+        private void drawIcon(Canvas c, int t) {
+            switch (t) {
+                case I_SUN: sun(c, 12, 12, 4.6f); break;
+                case I_MOON: moon(c, 12, 12.5f, 8f); break;
+                case I_CLOUD: cloud(c, 0, 0, 0.95f); break;
+                case I_SUN_CLOUD: behindCloud(c, true, 1.8f, 2.6f, 0.74f); break;
+                case I_MOON_CLOUD: behindCloud(c, false, 1.8f, 2.6f, 0.74f); break;
+                case I_RAIN:
+                    cloud(c, 0, -3, 0.82f);
+                    line(c, 8, 18.5f, 6.8f, 21.5f); line(c, 12.5f, 18.5f, 11.3f, 21.5f); line(c, 17, 18.5f, 15.8f, 21.5f);
+                    break;
+                case I_DRIZZLE:
+                    cloud(c, 0, -3, 0.82f);
+                    line(c, 8, 19, 7.6f, 20.2f); line(c, 12.5f, 19.5f, 12.1f, 20.7f); line(c, 17, 19, 16.6f, 20.2f);
+                    break;
+                case I_STORM:
+                    cloud(c, 0, -3, 0.82f);
+                    path.reset(); path.moveTo(13, 16.5f); path.lineTo(10.5f, 20); path.lineTo(13.5f, 20); path.lineTo(11, 23.2f);
+                    c.drawPath(path, p);
+                    break;
+                case I_SNOW:
+                    cloud(c, 0, -3, 0.82f);
+                    for (float x : new float[]{8, 12.5f, 17}) { float y = x == 12.5f ? 21 : 19.6f; line(c, x - 1.1f, y, x + 1.1f, y); line(c, x, y - 1.1f, x, y + 1.1f); }
+                    break;
+                case I_FOG:
+                    line(c, 4, 8, 20, 8); line(c, 6, 12, 18, 12); line(c, 4, 16, 16, 16); line(c, 8, 20, 20, 20);
+                    break;
+                case I_PLUS: line(c, 12, 5, 12, 19); line(c, 5, 12, 19, 12); break;
+                default: break;
+            }
         }
     }
 

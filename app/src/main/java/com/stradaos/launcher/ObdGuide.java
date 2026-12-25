@@ -8,17 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Guía del escáner OBD-II (2.26): textos cortos dentro del launcher, sin internet, en el idioma elegido.
- *
- * Cada idioma tiene su archivo en assets/guide/obd-LANG.txt (si falta, se usa el inglés y después el español).
- * Formato, una línea por elemento:
- *   # comentario
- *   == id | Título | Resumen corto (se ve en el índice)
- *   ### Subtítulo
- *   - Viñeta
- *   >> acción | Texto del botón      (acciones: obd_conn, obd_alerts, obd_codes, obd_live, obd_ai, demo, panel)
- *   Cualquier otra línea es un párrafo.
- * Los textos ya vienen traducidos: no pasan por I18n.t.
+ * Offline OBD-II scanner guide (English only, loaded from assets/guide/obd-en.txt).
  */
 class ObdGuide {
     static final int PARA = 0, BULLET = 1, SUBHEAD = 2, ACTION = 3;
@@ -33,18 +23,12 @@ class ObdGuide {
         final List<Item> items = new ArrayList<Item>();
     }
 
-    private static String cachedLang;
     private static List<Section> cached;
 
     static synchronized List<Section> load(Context c) {
-        String lang = I18n.lang;
-        if (cached != null && lang.equals(cachedLang)) return cached;
-        List<Section> out = read(c, lang);
-        if (out.isEmpty() && !"en".equals(lang)) out = read(c, "en");
-        if (out.isEmpty()) out = read(c, "es");
-        cached = out;
-        cachedLang = lang;
-        return out;
+        if (cached != null) return cached;
+        cached = read(c);
+        return cached;
     }
 
     static Section get(Context c, String id) {
@@ -52,17 +36,16 @@ class ObdGuide {
         return null;
     }
 
-    /** La sección que sigue (null si es la última). */
     static Section next(Context c, String id) {
         List<Section> all = load(c);
         for (int i = 0; i < all.size() - 1; i++) if (all.get(i).id.equals(id)) return all.get(i + 1);
         return null;
     }
 
-    private static List<Section> read(Context c, String lang) {
+    private static List<Section> read(Context c) {
         List<Section> out = new ArrayList<Section>();
         try {
-            BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("guide/obd-" + lang + ".txt"), "UTF-8"));
+            BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("guide/obd-en.txt"), "UTF-8"));
             Section cur = null;
             String line;
             while ((line = r.readLine()) != null) {
@@ -92,7 +75,7 @@ class ObdGuide {
             }
             r.close();
         } catch (Throwable e) {
-            if (!"en".equals(lang)) Guard.log("Guía OBD sin el idioma " + lang + ": " + e);
+            Guard.log("Failed to load English OBD guide: " + e);
         }
         return out;
     }

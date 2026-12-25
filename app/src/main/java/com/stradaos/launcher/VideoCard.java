@@ -82,8 +82,8 @@ public class VideoCard extends FrameLayout {
     private TextView fullBtn;
     /** Íconos de pausa/reproducir y de pantalla completa/cerrar (cambian según el estado). */
     private CtlIcon playIco, fullIco;
-    /** «Solo video»: el ícono de cuatro esquinas del «Solo mapa» de Aurora (hacia afuera agranda, hacia adentro vuelve). */
-    private Aurora.Corners bigIcon;
+    /** «Solo video»: ícono de cuatro esquinas (hacia afuera agranda, hacia adentro vuelve). */
+    private Corners bigIcon;
     /** 0 en su tarjeta, 1 «Solo video», 2 pantalla completa. */
     int mode;
     private final float s;
@@ -187,7 +187,7 @@ public class VideoCard extends FrameLayout {
         pick.setOnClickListener(new OnClickListener() { public void onClick(View v) { if (host != null && !list.isEmpty()) host.pickVideo(VideoCard.this); controls(true); } });
         title.setOnClickListener(new OnClickListener() { public void onClick(View v) { if (host != null && !list.isEmpty()) host.pickVideo(VideoCard.this); controls(true); } });
         FrameLayout bigBox = new FrameLayout(c);
-        bigIcon = new Aurora.Corners(c, Color.WHITE, 1.8f * s);
+        bigIcon = new Corners(c, Color.WHITE, 1.8f * s);
         LayoutParams il = new LayoutParams(Math.round(22 * s), Math.round(22 * s), Gravity.CENTER);
         bigBox.addView(big, new LayoutParams(-1, -1));
         bigBox.addView(bigIcon, il);
@@ -1102,7 +1102,7 @@ public class VideoCard extends FrameLayout {
             path.reset();
             path.addRoundRect(new android.graphics.RectF(l, t, r, b), rad, rad, android.graphics.Path.Direction.CW);
             // la línea: fuerte en las dos esquinas con brillo y apagada en las otras dos
-            int ec = Cobalto.glassEdge(light), clear = ec & 0x00FFFFFF;
+            int ec = light ? 0xE6FFFFFF : 0x4D6E9BFF, clear = ec & 0x00FFFFFF;
             line.setShader(new LinearGradient(l, t, r, b, new int[]{ec, clear, clear, ec}, new float[]{0f, 0.38f, 0.62f, 1f}, Shader.TileMode.CLAMP));
             float gr = rad * 2.6f, x1 = l + rad * 0.3f, y1 = t + rad * 0.3f, x2 = r - rad * 0.3f, y2 = b - rad * 0.3f;
             int hot = light ? 0xCCFFFFFF : 0xF2D6ECFF, mid = light ? 0x40FFFFFF : 0x807FB6FF, soft = light ? 0x30FFFFFF : 0x557FB6FF;
@@ -1120,6 +1120,43 @@ public class VideoCard extends FrameLayout {
             halo.setShader(h2); c.drawPath(path, halo);
             glow.setShader(g1); c.drawPath(path, glow);
             glow.setShader(g2); c.drawPath(path, glow);
+        }
+    }
+
+    /** Cuatro esquinas hacia afuera (agrandar) o hacia adentro (volver). */
+    private static final class Corners extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+        boolean inward;
+
+        Corners(Context c, int color, float stroke) {
+            super(c);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            p.setColor(color);
+            p.setStrokeWidth(stroke);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), m = Math.min(w, h);
+            float l = (w - m * 0.5f) / 2, t = (h - m * 0.5f) / 2, r = l + m * 0.5f, b = t + m * 0.5f, k = m * 0.17f;
+            path.reset();
+            if (!inward) {
+                corner(l, t + k, l, t, l + k, t); corner(r - k, t, r, t, r, t + k);
+                corner(r, b - k, r, b, r - k, b); corner(l + k, b, l, b, l, b - k);
+            } else {
+                float cx = (l + r) / 2, cy = (t + b) / 2, g = m * 0.06f;
+                corner(cx - g - k, cy - g, cx - g, cy - g, cx - g, cy - g - k);
+                corner(cx + g, cy - g - k, cx + g, cy - g, cx + g + k, cy - g);
+                corner(cx + g + k, cy + g, cx + g, cy + g, cx + g, cy + g + k);
+                corner(cx - g, cy + g + k, cx - g, cy + g, cx - g - k, cy + g);
+            }
+            c.drawPath(path, p);
+        }
+
+        private void corner(float x0, float y0, float x1, float y1, float x2, float y2) {
+            path.moveTo(x0, y0); path.lineTo(x1, y1); path.lineTo(x2, y2);
         }
     }
 

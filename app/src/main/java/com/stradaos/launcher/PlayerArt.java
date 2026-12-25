@@ -98,7 +98,7 @@ public class PlayerArt extends View {
         for (int i = 0; i < 4; i++) {
             float wdt = band * (0.35f + 0.22f * i);
             glow.setStrokeWidth(wdt);
-            glow.setColor(Aurora.a(glowColor, 0.30f - 0.065f * i));
+            glow.setColor((glowColor & 0x00FFFFFF) | (Math.round((0.30f - 0.065f * i) * 255) << 24));
             c.drawCircle(cx, cy, ra + wdt / 2, glow);
         }
         glow.setStyle(Paint.Style.FILL);

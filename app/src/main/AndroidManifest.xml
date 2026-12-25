@@ -48,13 +48,6 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- 2.51: «Volver a StradaOS» de stradaos.org/probar (anuncio visto en el navegador de la misma pantalla) -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="stradaos" android:host="probar"/>
-            </intent-filter>
         </activity>
         <activity android:name="com.stradaos.launcher.FakeHome" android:enabled="false" android:exported="true"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay">
@@ -64,9 +57,6 @@
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity>
-        <!-- 2.53: marca para saber el número de la ventana de Waze o Maps (MapWin.mark); no se ve nunca -->
-        <activity android:name="com.stradaos.launcher.MapMark" android:exported="false" android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.NoDisplay"/>
         <activity android:name="com.stradaos.launcher.ObdActivity" android:label="@string/obd_label"
             android:excludeFromRecents="true" android:screenOrientation="unspecified"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"/>
@@ -92,7 +82,7 @@
             </intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service"/>
         </service>
-        <service android:name="com.stradaos.launcher.MediaListener" android:label="HondaOS · música"
+        <service android:name="com.stradaos.launcher.MediaListener" android:label="HondaOS · music"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService"/>

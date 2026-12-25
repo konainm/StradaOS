@@ -115,6 +115,10 @@ public class LiveMapView extends View {
         if (Canal.PLAY) Store.init(c);
         android.content.SharedPreferences sp = c.getSharedPreferences("launcher", 0);
         String p = sp.getString("map_file", "");
+        if (OfflineMap.isAsset(p) && OfflineMap.bundledAsset(c) == null) {
+            p = "";
+            sp.edit().remove("map_file").remove("map_asset_init").apply();
+        }
         if (p.length() == 0 && !sp.getBoolean("map_asset_init", false)) {
             String bundled = OfflineMap.bundledAsset(c);
             if (bundled != null) {

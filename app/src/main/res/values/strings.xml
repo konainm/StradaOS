@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="acc_desc">Permite que HondaOS muestre la carátula y la pista de Android Auto leyendo la notificación de Open Headunit. No lee nada más. Si activas «Volver a HondaOS al tocar Inicio», también ve qué app se abre, solo para volver a HondaOS cuando aparece el menú de fábrica. No guarda ni envía nada.</string>
-    <string name="acc_label">Carátula de Android Auto</string>
-    <string name="obd_label">Vehículo</string>
+    <string name="acc_desc">Lets HondaOS show the Android Auto album art and track by reading the Open Headunit notification. It reads nothing else. If you turn on «Return to HondaOS on Home», it also sees which app opens, only to return to HondaOS when the factory menu appears. It saves and sends nothing.</string>
+    <string name="acc_label">Android Auto album art</string>
+    <string name="obd_label">Vehicle</string>
 </resources>

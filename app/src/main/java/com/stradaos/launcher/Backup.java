@@ -38,7 +38,8 @@ public class Backup {
     /** Datos que no se copian ni se restauran: son de este equipo o de este momento (descargas, cachés, pruebas). */
     static final String[] SKIP = {"map_dl_", "map_file", "map_provider", "upd_last", "sim_screen", "city_key", "city_name",
         "opens", "donate_url", "backup_", "first_use", "enjoy_", "theme_last_dark", "ai_key", "lic_seed", "lic_test", "obd_speed_demo",
-        "car_name", "car_photo_removed"};
+        "car_name", "car_photo_removed",
+        "lang", "premium_theme", "prem_", "faro_", "carb_", "cards_", "ck_", "mg_", "cr_", "ar_", "cobalto_", "map_home", "mapbtn_", "try_"};
 
     static boolean skip(String k) {
         for (String p : SKIP) if (k.startsWith(p)) return true;

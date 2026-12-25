@@ -23,7 +23,7 @@ En vivo · sin internet	Live · offline
 Mapa en vivo	Live map
 Última posición conocida	Last known position
 Nada sonando	Nothing playing
-Radio, Bluetooth o USB	Radio, Bluetooth or USB
+Bluetooth o USB	Bluetooth or USB
 Internet desde la pantalla	Internet on the screen
 No se pudo abrir «{}». Déjalo presionado para elegir otra app.	Couldn't open “{}”. Long-press it to choose another app.
 Botón {} · {}	Button {} · {}
@@ -2584,3 +2584,32 @@ CIERRE INESPERADO en el hilo «{}»	UNEXPECTED CRASH on thread «{}»
 BLOQUEO: la pantalla de StradaOS no responde hace {} s	FREEZE: StradaOS screen hasn't responded for {} s
 La pantalla de StradaOS volvió a responder.	StradaOS screen started responding again.
 Se guardó en:\n{}\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de StradaOS en GitHub.	Saved to:\n{}\n\nCopy the StradaDiag folder to a USB drive to inspect or share it.
+
+# Dark-mode-only and HondaOS Settings dock strings
+Estilo del mapa	Map style
+Medianoche: casi negro, sin brillos. Contraste: calles y nombres más marcados	Midnight: near-black, no glare. Contrast: bolder streets and names
+Batería y temperatura exterior	Battery and outside temperature
+No elegiste ninguna imagen: el ícono queda como estaba	You didn't choose an image: the icon stayed as it was
+Toca el ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Tap the icon to change it. A square PNG with a transparent background works best
+Ícono de la app	App icon
+Elegir la app que abre	Choose which app it opens
+Automático · Android Settings	Automatic · Android Settings
+Botones (toca para configurar o usa el interruptor para ocultar)	Buttons (tap to configure or toggle to hide)
+Ocultar botón	Hide button
+Mostrar botón	Show button
+Botón oculto	Button hidden
+Botón visible	Button shown
+Oculto	Hidden
+
+# Light/Dark/Automatic theme & Apps drawer
+Aplicaciones	Apps
+Automático: sigue el modo claro u oscuro del sistema (u horario/brillo)	Automatic: follows the system light/dark mode (or schedule/brightness)
+Automático: sigue las luces del carro o el horario (pantalla FYT)	Automatic: follows the car's lights or schedule (FYT head unit)
+Cambiar según	Switch based on
+Sistema: sigue el modo oscuro de la pantalla. Amanecer y atardecer: por GPS. Brillo: según el brillo de la pantalla	System setting: follows Android dark/light mode. Sunrise & sunset: calculated from GPS. Brightness: based on screen brightness
+Ajuste del sistema	System setting
+Aparte del tema de la interfaz. Automático: sigue el ajuste del sistema (o el horario elegido en Apariencia)	Separate from the interface theme. Automatic: follows the system setting (or the schedule chosen in Appearance)
+Para seguirlas, elige Apariencia → Tema → Modo → Automático	To follow them, choose Appearance → Theme → Mode → Automatic
+Estado actual	Current state
+Modo oscuro activo (sistema)	Dark mode active (system)
+Modo claro activo (sistema)	Light mode active (system)
